@@ -1,3 +1,4 @@
+import { sfx } from './sfx.js';
 // Baithak Arcade: a tiny game runner plus original mini games.
 import { kulhadKudo, galliGuard, kulhadBreaker, udtiPatang } from './games/retro.js';
 import { chess, ludo, pool, matchMasala, snake, memory, fourInRow } from './games/board.js';
@@ -98,12 +99,14 @@ export function openGame(id) {
       let best = false;
       if (score != null) best = saveScore(def.id, score);
       over = { text, score, best, at: performance.now() };
+      best ? sfx.win() : sfx.lose();
     },
     match(text) {
       if (over) return;
       const s = loadScores(); s[def.id] = (s[def.id] || 0) + 1;
       localStorage.setItem(LB, JSON.stringify(s)); renderLeaderboard();
       over = { text, score: null, at: performance.now() };
+      sfx.win();
     },
   };
   const token = Symbol(id);
@@ -143,6 +146,9 @@ function goFull(on) {
     screen.orientation?.unlock?.();
   }
 }
+const muteBtn = document.getElementById('muteGame');
+const showMute = () => { muteBtn.textContent = sfx.isMuted() ? '🔇' : '🔊'; muteBtn.title = sfx.isMuted() ? 'Sound off' : 'Sound on'; };
+muteBtn.addEventListener('click', () => { sfx.toggle(); showMute(); }); showMute();
 document.getElementById('fullGame').addEventListener('click', () => goFull(!modal.classList.contains('full')));
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) modal.classList.remove('full'); });
 function stop() { running = null; keys.clear(); pointers.clear(); goFull(false); if (modal.open) modal.close(); }

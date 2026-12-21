@@ -1,3 +1,4 @@
+import { sfx } from '../sfx.js';
 // Original local multiplayer games: 2-4 friends on one keyboard or one phone.
 const COLORS = ['#f72585', '#22d3ee', '#fde047', '#4ade80'];
 const NAMES = ['Pink', 'Blue', 'Yellow', 'Green'];
@@ -15,7 +16,7 @@ function pickPlayers(api, ctx, state, title) {
   const btns = [2, 3, 4].map((n, i) => ({ n, x: W / 2 - 240 + i * 170, y: 210, w: 140, h: 110 }));
   for (const b of btns) { ctx.fillStyle = COLORS[b.n - 2]; ctx.fillRect(b.x, b.y, b.w, b.h); text(ctx, String(b.n), b.x + b.w / 2, b.y + 75, 54, '#0d0221', '"Press Start 2P", monospace'); }
   for (const n of [2, 3, 4]) if (api.pressed.has('Digit' + n) || api.pressed.has('Numpad' + n)) state.n = n;
-  for (const t of api.taps) for (const b of btns) if (t.x > b.x && t.x < b.x + b.w && t.y > b.y && t.y < b.y + b.h) state.n = b.n;
+  for (const t of api.taps) for (const b of btns) if (t.x > b.x && t.x < b.x + b.w && t.y > b.y && t.y < b.y + b.h) { state.n = b.n; sfx.select(); }
   return state.n;
 }
 
@@ -60,7 +61,7 @@ export function rangoliRace(api) {
         const cx = state.n === 2 ? (i ? W * .75 : W * .25) : (i % 2 ? W * .75 : W * .25);
         players[i].nd = (players[i].d + (t.x < cx ? 3 : 1)) % 4;
       }
-      if (countdown > 0) { countdown -= dt; return; }
+      if (countdown > 0) { const before = Math.ceil(countdown); countdown -= dt; if (Math.ceil(countdown) !== before) countdown > 0 ? sfx.beep() : sfx.go(); return; }
       acc += dt;
       while (acc > 0.055) {
         acc -= 0.055;
@@ -68,13 +69,13 @@ export function rangoliRace(api) {
           if (!p.alive) continue;
           p.d = p.nd; grid[p.y * GW + p.x] = i + 1;
           p.x += DIRS[p.d][0]; p.y += DIRS[p.d][1];
-          if (p.x < 0 || p.y < 0 || p.x >= GW || p.y >= GH || grid[p.y * GW + p.x]) p.alive = false;
+          if (p.x < 0 || p.y < 0 || p.x >= GW || p.y >= GH || grid[p.y * GW + p.x]) { p.alive = false; sfx.boom(); }
         }
         for (const a of players) for (const b of players) if (a !== b && a.alive && b.alive && a.x === b.x && a.y === b.y) a.alive = b.alive = false;
         const alive = players.filter((p) => p.alive);
         if (alive.length <= 1) {
           const w = alive.length ? players.indexOf(alive[0]) : -1;
-          if (w >= 0) wins[w]++;
+          if (w >= 0) { wins[w]++; sfx.point(); }
           if (w >= 0 && wins[w] >= 3) return api.match(`${NAMES[w]} wins!`);
           setup(); return;
         }
@@ -116,17 +117,17 @@ export function chaiPong(api) {
       a.y = Math.max(0, Math.min(H - PH, a.y)); b.y = Math.max(0, Math.min(H - PH, b.y));
       if (wait > 0) { wait -= dt; return; }
       ball.x += ball.vx * dt; ball.y += ball.vy * dt;
-      if (ball.y < 8 || ball.y > H - 8) { ball.vy *= -1; ball.y = Math.max(8, Math.min(H - 8, ball.y)); }
+      if (ball.y < 8 || ball.y > H - 8) { sfx.tap(); ball.vy *= -1; ball.y = Math.max(8, Math.min(H - 8, ball.y)); }
       const paddle = (p, x, dir) => {
         if (Math.abs(ball.x - x) < 14 && ball.y > p.y - 8 && ball.y < p.y + PH + 8 && Math.sign(ball.vx) === -dir) {
           const off = (ball.y - p.y - PH / 2) / (PH / 2);
           const sp = Math.min(900, Math.hypot(ball.vx, ball.vy) * 1.06);
-          ball.vx = dir * sp * Math.cos(off * .9); ball.vy = sp * Math.sin(off * .9);
+          ball.vx = dir * sp * Math.cos(off * .9); ball.vy = sp * Math.sin(off * .9); sfx.ball();
         }
       };
       paddle(a, 34, 1); paddle(b, W - 34, -1);
-      if (ball.x < -10) { b.s++; serve(-1); }
-      if (ball.x > W + 10) { a.s++; serve(1); }
+      if (ball.x < -10) { b.s++; sfx.point(); serve(-1); }
+      if (ball.x > W + 10) { a.s++; sfx.point(); serve(1); }
       if (a.s >= 7) api.match('Left wins!');
       if (b.s >= 7) api.match('Right wins!');
     },
@@ -161,11 +162,11 @@ export function reflexBattle(api) {
       for (const t of api.taps) { const i = region(api, state.n, t); if (i >= 0) hits.push(i); }
       if (phase === 'wait') {
         timer -= dt;
-        for (const i of hits) { pts[i] = Math.max(0, pts[i] - 1); msg = `${NAMES[i]} pressed too early! -1`; }
-        if (timer <= 0) { phase = 'go'; go = performance.now(); msg = ''; }
+        for (const i of hits) { sfx.bad(); pts[i] = Math.max(0, pts[i] - 1); msg = `${NAMES[i]} pressed too early! -1`; }
+        if (timer <= 0) { phase = 'go'; go = performance.now(); msg = ''; sfx.go(); }
       } else if (phase === 'go') {
         if (hits.length) {
-          const i = hits[0]; pts[i]++; msg = `${NAMES[i]}! ${Math.round(performance.now() - go)} ms`;
+          const i = hits[0]; pts[i]++; sfx.point(); msg = `${NAMES[i]}! ${Math.round(performance.now() - go)} ms`;
           if (pts[i] >= 5) return api.match(`${NAMES[i]} is the fastest!`);
           phase = 'show'; timer = 1.4;
         }
@@ -195,11 +196,11 @@ export function rassaKassi(api) {
     help: 'P1 (left) mashes A, P2 (right) mashes L. On a phone, tap fast on your side.',
     touch: [],
     update(dt) {
-      if (cd > 0) { cd -= dt; return; }
+      if (cd > 0) { const before = Math.ceil(cd); cd -= dt; if (Math.ceil(cd) !== before) cd > 0 ? sfx.beep() : sfx.go(); return; }
       t += dt;
       let l = api.pressed.has('KeyA') ? 1 : 0, r = api.pressed.has('KeyL') ? 1 : 0;
       for (const tp of api.taps) tp.x < W / 2 ? l++ : r++;
-      pos += (r - l) * 0.035;
+      pos += (r - l) * 0.035; if (l || r) sfx.step();
       if (pos <= -1) api.match('Left team wins!');
       if (pos >= 1) api.match('Right team wins!');
     },
@@ -233,8 +234,8 @@ export function kaataZero(api) {
   const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
   const play = (i) => {
     if (b[i] || line || pause > 0) return;
-    b[i] = turn;
-    for (const l of LINES) if (l.every((j) => b[j] === turn)) { line = l; score[turn]++; pause = 1.4; return; }
+    b[i] = turn; sfx.tap();
+    for (const l of LINES) if (l.every((j) => b[j] === turn)) { line = l; score[turn]++; pause = 1.4; sfx.point(); return; }
     if (b.every(Boolean)) { pause = 1.2; line = []; return; }
     turn = turn === 'X' ? 'O' : 'X';
   };

@@ -1,3 +1,4 @@
+import { sfx } from '../sfx.js';
 // Classic table games: chess, ludo, pool, a colour-match card game, snake, memory, four in a row.
 const COLORS = ['#f72585', '#22d3ee', '#fde047', '#4ade80'];
 const NAMES = ['Pink', 'Blue', 'Yellow', 'Green'];
@@ -19,7 +20,7 @@ function picker(api, ctx, state, title, opts, question) {
     const b = { x: x0 + i * (bw + gap), y: 210, w: bw, h: 100 };
     ctx.fillStyle = COLORS[i % 4]; ctx.fillRect(b.x, b.y, b.w, b.h);
     text(ctx, o.label, b.x + b.w / 2, b.y + 62, 30, '#0d0221', '"Press Start 2P", monospace');
-    for (const t of api.taps) if (inside(t, b)) state.pick = o.value;
+    for (const t of api.taps) if (inside(t, b)) { state.pick = o.value; sfx.select(); }
     if (api.pressed.has('Digit' + o.key)) state.pick = o.value;
   });
   return state.pick;
@@ -81,13 +82,13 @@ export function chess(api) {
         const c = Math.floor((t.x - X0) / S), r = Math.floor((t.y - Y0) / S);
         if (!on(r, c) || over) continue;
         if (sel && moves.some(([a, b]) => a === r && b === c)) {
-          board = apply(board, sel[0], sel[1], r, c); moved[`${sel[0]},${sel[1]}`] = true; moved[`${r},${c}`] = true;
+          const capt = !!board[r][c]; board = apply(board, sel[0], sel[1], r, c); moved[`${sel[0]},${sel[1]}`] = true; moved[`${r},${c}`] = true;
           last = [sel, [r, c]]; sel = null; moves = [];
           turn = turn === 'w' ? 'b' : 'w';
           const chk = inCheck(board, turn);
           if (!anyLegal(turn)) { over = true; return chk ? api.match(`${turn === 'w' ? 'Black' : 'White'} wins!`) : api.match('Stalemate!'); }
-          msg = chk ? 'Check!' : '';
-        } else if (col(board[r][c]) === turn) { sel = [r, c]; moves = legal(r, c); }
+          msg = chk ? 'Check!' : ''; chk ? sfx.check() : capt ? sfx.capture() : sfx.move();
+        } else if (col(board[r][c]) === turn) { sel = [r, c]; moves = legal(r, c); sfx.select(); }
         else { sel = null; moves = []; }
       }
     },
@@ -145,7 +146,7 @@ export function ludo(api) {
   const SAFE = [0, 8, 13, 21, 26, 34, 39, 47];
   const order = [0, 1, 2, 3];
   const state = { pick: 0 };
-  let n = 0, players, cur = 0, dice = 0, rolled = false, msg = 'Tap ROLL or press Space', anim = 0;
+  let n = 0, players, cur = 0, dice = 0, rolled = false, msg = 'Tap ROLL or press Space', anim = 0, hop = null;
   const rollBtn = { x: 520, y: 330, w: 220, h: 70 };
   const setup = () => {
     const seats = n === 2 ? [0, 2] : n === 3 ? [0, 1, 2] : [0, 1, 2, 3];
@@ -163,11 +164,15 @@ export function ludo(api) {
   const next = () => { rolled = false; if (dice !== 6) cur = (cur + 1) % players.length; msg = `${NAMES[players[cur].seat]}'s turn`; };
   const move = (i) => {
     const pl = players[cur];
-    pl.tokens[i] = pl.tokens[i] < 0 ? 0 : pl.tokens[i] + dice;
+    if (pl.tokens[i] < 0) { pl.tokens[i] = 0; sfx.move(); finish(i); } else hop = { i, left: dice, t: 0 };
+  };
+  const finish = (i) => {
+    const pl = players[cur];
     const s = pl.tokens[i];
+    if (s === 56) sfx.home();
     if (s <= 50) {
       const abs = (s + pl.seat * 13) % 52;
-      if (!SAFE.includes(abs)) for (const o of players) if (o !== pl) o.tokens.forEach((t, j) => { if (t >= 0 && t <= 50 && (t + o.seat * 13) % 52 === abs) { o.tokens[j] = -1; msg = `${NAMES[pl.seat]} captured ${NAMES[o.seat]}!`; } });
+      if (!SAFE.includes(abs)) for (const o of players) if (o !== pl) o.tokens.forEach((t, j) => { if (t >= 0 && t <= 50 && (t + o.seat * 13) % 52 === abs) { o.tokens[j] = -1; msg = `${NAMES[pl.seat]} captured ${NAMES[o.seat]}!`; sfx.capture(); } });
     }
     if (pl.tokens.every((t) => t === 56)) return api.match(`${NAMES[pl.seat]} wins!`);
     next();
@@ -179,18 +184,19 @@ export function ludo(api) {
       if (!n) { n = state.pick; if (n) setup(); return; }
       anim = Math.max(0, anim - dt);
       const pl = players[cur];
+      if (hop) { hop.t -= dt; if (hop.t <= 0) { pl.tokens[hop.i]++; sfx.step(); hop.left--; hop.t = 0.14; if (!hop.left) { const i = hop.i; hop = null; finish(i); } } return; }
       if (!rolled && (api.pressed.has('Space') || api.taps.some((t) => inside(t, rollBtn)))) {
-        dice = 1 + Math.floor(Math.random() * 6); rolled = true; anim = .4;
-        const movable = pl.tokens.map((_, i) => i).filter((i) => canMove(pl, i));
+        dice = 1 + Math.floor(Math.random() * 6); rolled = true; anim = .4; sfx.dice(); if (dice === 6) setTimeout(sfx.six, 480);
+        const movable = pl.tokens.map((_, i) => i).filter((i) => canMove(pl, i)); const rolledNow = dice;
         if (!movable.length) { msg = `${NAMES[pl.seat]} rolled ${dice}, no move`; setTimeout(() => { if (rolled) { dice = 0; next(); } }, 700); }
-        else if (movable.length === 1 || new Set(movable.map((i) => pl.tokens[i])).size === 1) setTimeout(() => move(movable[0]), 450);
+        else if (movable.length === 1 || new Set(movable.map((i) => pl.tokens[i])).size === 1) setTimeout(() => { if (rolled && dice === rolledNow && !hop) move(movable[0]); }, 650);
         else msg = 'Tap a token to move';
         return;
       }
       if (rolled) for (const t of api.taps) {
         const c = Math.floor((t.x - X0) / S), r = Math.floor((t.y - Y0) / S);
         const i = pl.tokens.findIndex((_, k) => { const [rr, cc] = cellOf(pl, k); return rr === r && cc === c && canMove(pl, k); });
-        if (i >= 0) { move(i); break; }
+        if (i >= 0 && !hop) { move(i); break; }
       }
     },
     draw(ctx) {
@@ -246,7 +252,7 @@ export function pool(api) {
         if (aim && p) aim = { x: p.x, y: p.y };
         if (aim && !p) {
           const dx = cue.x - aim.x, dy = cue.y - aim.y, pw = Math.min(160, Math.hypot(dx, dy));
-          if (pw > 8) { const a = Math.atan2(dy, dx); cue.vx = Math.cos(a) * pw * 9; cue.vy = Math.sin(a) * pw * 9; moving = true; potted = false; }
+          if (pw > 8) { sfx.cue(); const a = Math.atan2(dy, dx); cue.vx = Math.cos(a) * pw * 9; cue.vy = Math.sin(a) * pw * 9; moving = true; potted = false; }
           aim = null;
         }
         return;
@@ -260,13 +266,13 @@ export function pool(api) {
         }
         for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
           const a = balls[i], b = balls[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
-          if (d > 0 && d < r * 2) { const nx = dx / d, ny = dy / d, p = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny; if (p > 0) { a.vx -= p * nx; a.vy -= p * ny; b.vx += p * nx; b.vy += p * ny; } const o = (r * 2 - d) / 2; a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o; }
+          if (d > 0 && d < r * 2) { const nx = dx / d, ny = dy / d, p = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny; if (p > 0) { a.vx -= p * nx; a.vy -= p * ny; b.vx += p * nx; b.vy += p * ny; if (p > 40) sfx.ball(); } const o = (r * 2 - d) / 2; a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o; }
         }
         for (let i = balls.length - 1; i >= 0; i--) {
           const b = balls[i];
           if (pockets.some(([px, py]) => Math.hypot(b.x - px, b.y - py) < 18)) {
-            if (b.cue) { b.x = 220; b.y = H / 2; b.vx = b.vy = 0; score[1 - turn]++; msg = 'Foul! White potted'; potted = 'foul'; }
-            else { balls.splice(i, 1); score[turn]++; if (potted !== 'foul') potted = true; }
+            if (b.cue) { sfx.bad(); b.x = 220; b.y = H / 2; b.vx = b.vy = 0; score[1 - turn]++; msg = 'Foul! White potted'; potted = 'foul'; }
+            else { sfx.pocket(); balls.splice(i, 1); score[turn]++; if (potted !== 'foul') potted = true; }
           }
         }
       }
@@ -323,7 +329,7 @@ export function matchMasala(api) {
   };
   const nextP = (steps = 1) => (cur = (cur + dir * steps + hands.length * 4) % hands.length);
   const play = (p, i, colour) => {
-    const c = hands[p].splice(i, 1)[0]; pile.push(c); wildColour = c.s === -1 ? colour : null;
+    const c = hands[p].splice(i, 1)[0]; pile.push(c); sfx.card(); if (c.v === '+2' || c.v === '+4' || c.v === 'skip') setTimeout(sfx.bad, 150); if (hands[p].length === 1) setTimeout(sfx.six, 250); wildColour = c.s === -1 ? colour : null;
     if (!hands[p].length) return api.match(p === 0 ? 'You win!' : `Bot ${p} wins!`), true;
     let skip = 1;
     if (c.v === 'skip') skip = 2;
@@ -352,15 +358,15 @@ export function matchMasala(api) {
       if (cur === 0) {
         for (const t of api.taps) {
           if (choosing !== false) { const k = colourBtns.findIndex((b) => inside(t, b)); if (k >= 0) { const i = choosing; choosing = false; if (play(0, i, k)) return; } continue; }
-          if (inside(t, deckRect)) { const c = draw1(); hands[0].push(c); if (!fits(c)) { nextP(); timer = .9; msg = `Bot ${cur} is thinking...`; } else msg = 'You can play the card you drew'; return; }
-          for (let i = hands[0].length - 1; i >= 0; i--) if (inside(t, cardRect(i, hands[0].length)) && fits(hands[0][i])) { if (hands[0][i].s === -1) choosing = i; else if (play(0, i)) return; break; }
+          if (inside(t, deckRect)) { sfx.flip(); const c = draw1(); hands[0].push(c); if (!fits(c)) { nextP(); timer = .9; msg = `Bot ${cur} is thinking...`; } else msg = 'You can play the card you drew'; return; }
+          for (let i = hands[0].length - 1; i >= 0; i--) if (inside(t, cardRect(i, hands[0].length)) && fits(hands[0][i])) { if (hands[0][i].s === -1) { choosing = i; sfx.select(); } else if (play(0, i)) return; break; }
         }
         return;
       }
       timer -= dt; if (timer > 0) return;
       const h = hands[cur];
       let i = h.findIndex((c) => c.s !== -1 && fits(c)); if (i < 0) i = h.findIndex(fits);
-      if (i < 0) { h.push(draw1()); nextP(); timer = .7; msg = cur === 0 ? 'Your turn' : `Bot ${cur} is thinking...`; return; }
+      if (i < 0) { sfx.flip(); h.push(draw1()); nextP(); timer = .7; msg = cur === 0 ? 'Your turn' : `Bot ${cur} is thinking...`; return; }
       const counts = [0, 0, 0, 0]; h.forEach((c) => c.s >= 0 && counts[c.s]++);
       play(cur, i, counts.indexOf(Math.max(...counts)));
     },
@@ -400,13 +406,13 @@ export function snake(api) {
     update(dt) {
       const p = api.pressed;
       const want = (p.has('ArrowUp') || p.has('KeyW')) ? [0, -1] : (p.has('ArrowDown') || p.has('KeyS')) ? [0, 1] : (p.has('ArrowLeft') || p.has('KeyA')) ? [-1, 0] : (p.has('ArrowRight') || p.has('KeyD')) ? [1, 0] : null;
-      if (want && (want[0] !== -dir[0] || want[1] !== -dir[1])) nd = want;
+      if (want && (want[0] !== -dir[0] || want[1] !== -dir[1])) { if (want[0] !== nd[0] || want[1] !== nd[1]) sfx.step(); nd = want; }
       acc += dt; const step = Math.max(.06, .13 - score * .002);
       if (acc < step) return; acc = 0; dir = nd;
       const h = [body[0][0] + dir[0], body[0][1] + dir[1]];
       if (h[0] < 0 || h[1] < 0 || h[0] >= GW || h[1] >= GH || body.some(([x, y]) => x === h[0] && y === h[1])) return api.end('GAME OVER', score);
       body.unshift(h);
-      if (h[0] === food[0] && h[1] === food[1]) { score += 10; place(); } else body.pop();
+      if (h[0] === food[0] && h[1] === food[1]) { score += 10; sfx.coin(); place(); } else body.pop();
     },
     draw(ctx) {
       ctx.fillStyle = '#132a13'; ctx.fillRect(0, 0, W, H);
@@ -436,12 +442,12 @@ export function memory(api) {
         const c = Math.floor((t.x - X0) / CW), r = Math.floor((t.y - Y0) / CH);
         if (c < 0 || c >= COLS || r < 0 || r >= ROWS) continue;
         const i = r * COLS + c; if (cards[i].up) continue;
-        cards[i].up = true; open.push(i);
+        cards[i].up = true; open.push(i); sfx.flip();
         if (open.length === 2) {
           moves++;
           const [a, b] = open;
-          if (cards[a].e === cards[b].e) { cards[a].done = cards[b].done = true; pts[turn]++; open = []; if (cards.every((k) => k.done)) { if (n === 1) return api.end('ALL FOUND!', Math.max(0, 200 - moves * 5)); const best = Math.max(...pts); const w = pts.indexOf(best); return api.match(pts.filter((p) => p === best).length > 1 ? 'Draw!' : `${NAMES[w]} wins!`); } }
-          else wait = .8;
+          if (cards[a].e === cards[b].e) { sfx.point(); cards[a].done = cards[b].done = true; pts[turn]++; open = []; if (cards.every((k) => k.done)) { if (n === 1) return api.end('ALL FOUND!', Math.max(0, 200 - moves * 5)); const best = Math.max(...pts); const w = pts.indexOf(best); return api.match(pts.filter((p) => p === best).length > 1 ? 'Draw!' : `${NAMES[w]} wins!`); } }
+          else { wait = .8; setTimeout(sfx.bad, 300); }
         }
         break;
       }
@@ -475,7 +481,7 @@ export function fourInRow(api) {
     if (drop || pause > 0) return;
     let r = -1; for (let k = R - 1; k >= 0; k--) if (!g[k][c]) { r = k; break; }
     if (r < 0) return;
-    drop = { c, r, y: -S, p: turn };
+    drop = { c, r, y: -S, p: turn }; sfx.tap();
   };
   return {
     help: 'Two players take turns dropping discs. Tap a column, or use ◀ ▶ and Space. Four in a row in any direction wins the round. First to 3 rounds.',
@@ -488,7 +494,7 @@ export function fourInRow(api) {
       if (drop) {
         drop.y += 1400 * dt;
         if (drop.y >= drop.r * S) {
-          g[drop.r][drop.c] = drop.p; drop = null;
+          g[drop.r][drop.c] = drop.p; drop = null; sfx.drop();
           line = check(turn);
           if (line || g[0].every(Boolean)) { if (line) wins[turn]++; pause = 1.6; }
           else turn = 3 - turn;

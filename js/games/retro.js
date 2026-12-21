@@ -1,3 +1,4 @@
+import { sfx } from '../sfx.js';
 // Original single-player retro style games.
 const rnd = (a, b) => a + Math.random() * (b - a);
 const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -40,7 +41,7 @@ export function kulhadKudo(api) {
     update(dt) {
       const k = api.keys;
       p.vx = (right(k) ? 260 : 0) - (left(k) ? 260 : 0);
-      if (jumpP(api.pressed) && p.ground) { p.vy = -560; p.ground = false; }
+      if (jumpP(api.pressed) && p.ground) { p.vy = -560; p.ground = false; sfx.jump(); }
       if (!(k.has('Space') || k.has('ArrowUp') || k.has('KeyW')) && p.vy < -200) p.vy = -200; // variable jump
       p.vy += 1500 * dt;
       p.x += p.vx * dt; p.x = Math.max(cam, p.x);
@@ -48,10 +49,10 @@ export function kulhadKudo(api) {
       p.y += p.vy * dt; p.ground = false;
       for (const s of plats) if (hit(p, s)) { if (p.vy > 0) { p.y = s.y - p.h; p.vy = 0; p.ground = true; } else { p.y = s.y + s.h; p.vy = 0; } }
       cam = Math.max(cam, p.x - 300); gen();
-      for (let i = items.length - 1; i >= 0; i--) if (hit(p, items[i])) { items.splice(i, 1); coins++; }
+      for (let i = items.length - 1; i >= 0; i--) if (hit(p, items[i])) { items.splice(i, 1); coins++; sfx.coin(); }
       for (let i = flies.length - 1; i >= 0; i--) {
         const f = flies[i]; f.t += dt; f.y = f.y0 + Math.sin(f.t * 3) * 30; f.x -= 40 * dt;
-        if (hit(p, f)) { if (p.vy > 0 && p.y + p.h - f.y < 18) { flies.splice(i, 1); p.vy = -400; coins += 3; } else return api.end('GAME OVER', score); }
+        if (hit(p, f)) { if (p.vy > 0 && p.y + p.h - f.y < 18) { flies.splice(i, 1); p.vy = -400; coins += 3; sfx.hit(); } else return api.end('GAME OVER', score); }
       }
       score = Math.floor(cam / 10) + coins * 10;
       if (p.y > H) api.end('GAME OVER', score);
@@ -87,10 +88,10 @@ export function galliGuard(api) {
       p.x = Math.max(10, Math.min(W * .6, p.x + mv * 240 * dt));
       if (mv > 0 && p.x >= W * .6 - 1) scroll += 240 * dt;
       scroll += 40 * dt;
-      if (jumpP(api.pressed) && p.y >= GY - p.h) p.vy = -600;
+      if (jumpP(api.pressed) && p.y >= GY - p.h) { p.vy = -600; sfx.jump(); }
       p.vy += 1600 * dt; p.y = Math.min(GY - p.h, p.y + p.vy * dt);
       p.cool -= dt; p.inv -= dt;
-      if ((k.has('KeyX') || k.has('KeyJ')) && p.cool <= 0) { bullets.push({ x: p.x + (p.dir > 0 ? p.w : -8), y: p.y + 16, w: 10, h: 4, vx: 700 * p.dir }); p.cool = .16; }
+      if ((k.has('KeyX') || k.has('KeyJ')) && p.cool <= 0) { bullets.push({ x: p.x + (p.dir > 0 ? p.w : -8), y: p.y + 16, w: 10, h: 4, vx: 700 * p.dir }); p.cool = .16; sfx.shoot(); }
       spawn -= dt;
       if (spawn <= 0) {
         const fly = Math.random() < .35;
@@ -104,8 +105,8 @@ export function galliGuard(api) {
         if (f.cool <= 0 && f.x < W) { const a = Math.atan2(p.y + 20 - f.y, p.x - f.x); shots.push({ x: f.x, y: f.y + 10, w: 8, h: 8, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260 }); f.cool = rnd(1.5, 3); }
       }
       for (const s of shots) { s.x += s.vx * dt; s.y += s.vy * dt; }
-      for (const b of bullets) for (const f of foes) if (!b.dead && f.hp > 0 && hit(b, f)) { b.dead = true; if (--f.hp <= 0) { score += f.fly ? 150 : 100; boom.push({ x: f.x + 15, y: f.y + 15, t: 0 }); } }
-      const hurt = () => { if (p.inv > 0) return; lives--; p.inv = 1.5; if (lives <= 0) api.end('GAME OVER', score); };
+      for (const b of bullets) for (const f of foes) if (!b.dead && f.hp > 0 && hit(b, f)) { b.dead = true; if (--f.hp <= 0) { score += f.fly ? 150 : 100; boom.push({ x: f.x + 15, y: f.y + 15, t: 0 }); sfx.boom(); } else sfx.hit(); }
+      const hurt = () => { if (p.inv > 0) return; sfx.bad(); lives--; p.inv = 1.5; if (lives <= 0) api.end('GAME OVER', score); };
       for (const f of foes) if (f.hp > 0 && hit(p, f)) { f.hp = 0; hurt(); }
       for (const s of shots) if (!s.dead && hit(p, s)) { s.dead = true; hurt(); }
       for (const b of boom) b.t += dt;
@@ -160,14 +161,14 @@ export function kulhadBreaker(api) {
       paddle.x += ((right(k) ? 1 : 0) - (left(k) ? 1 : 0)) * 520 * dt;
       for (const pt of api.pointers.values()) paddle.x = pt.x - paddle.w / 2;
       paddle.x = Math.max(0, Math.min(W - paddle.w, paddle.x));
-      if (ball.stuck) { ball.x = paddle.x + paddle.w / 2 - 6; ball.y = paddle.y - 14; if (api.pressed.has('Space') || api.taps.length) { ball.stuck = false; ball.vx = rnd(-200, 200); ball.vy = -(330 + level * 30); } return; }
+      if (ball.stuck) { ball.x = paddle.x + paddle.w / 2 - 6; ball.y = paddle.y - 14; if (api.pressed.has('Space') || api.taps.length) { ball.stuck = false; ball.vx = rnd(-200, 200); ball.vy = -(330 + level * 30); sfx.cue(); } return; }
       ball.x += ball.vx * dt; ball.y += ball.vy * dt;
       if (ball.x < 0 || ball.x > W - ball.w) { ball.vx *= -1; ball.x = Math.max(0, Math.min(W - ball.w, ball.x)); }
       if (ball.y < 0) { ball.vy = Math.abs(ball.vy); }
-      if (hit(ball, paddle) && ball.vy > 0) { const off = (ball.x + 6 - paddle.x - paddle.w / 2) / (paddle.w / 2); const sp = Math.hypot(ball.vx, ball.vy) * 1.02; ball.vx = sp * Math.sin(off * 1.1); ball.vy = -Math.abs(sp * Math.cos(off * 1.1)); }
-      for (let i = bricks.length - 1; i >= 0; i--) { const b = bricks[i]; if (hit(ball, b)) { bricks.splice(i, 1); score += 10 * level; const ox = Math.min(ball.x + 12 - b.x, b.x + b.w - ball.x), oy = Math.min(ball.y + 12 - b.y, b.y + b.h - ball.y); if (ox < oy) ball.vx *= -1; else ball.vy *= -1; break; } }
+      if (hit(ball, paddle) && ball.vy > 0) { sfx.ball(); const off = (ball.x + 6 - paddle.x - paddle.w / 2) / (paddle.w / 2); const sp = Math.hypot(ball.vx, ball.vy) * 1.02; ball.vx = sp * Math.sin(off * 1.1); ball.vy = -Math.abs(sp * Math.cos(off * 1.1)); }
+      for (let i = bricks.length - 1; i >= 0; i--) { const b = bricks[i]; if (hit(ball, b)) { bricks.splice(i, 1); score += 10 * level; sfx.hit(); const ox = Math.min(ball.x + 12 - b.x, b.x + b.w - ball.x), oy = Math.min(ball.y + 12 - b.y, b.y + b.h - ball.y); if (ox < oy) ball.vx *= -1; else ball.vy *= -1; break; } }
       if (!bricks.length) { level++; build(); reset(); }
-      if (ball.y > H) { if (--lives <= 0) api.end('GAME OVER', score); else reset(); }
+      if (ball.y > H) { sfx.bad(); if (--lives <= 0) api.end('GAME OVER', score); else reset(); }
     },
     draw(ctx) {
       ctx.fillStyle = '#1b0f08'; ctx.fillRect(0, 0, W, H);
@@ -190,10 +191,10 @@ export function udtiPatang(api) {
     update(dt) {
       const flap = jumpP(api.pressed) || api.taps.length;
       if (!started) { k.y = H / 2 + Math.sin(performance.now() / 300) * 10; if (flap) started = true; else return; }
-      t += dt; if (flap) k.vy = -330;
+      t += dt; if (flap) { k.vy = -330; sfx.jump(); }
       k.vy += 950 * dt; k.y += k.vy * dt;
       if (!pipes.length || pipes[pipes.length - 1].x < W - 260) { const gap = Math.max(130, 180 - score * 2); pipes.push({ x: W + 40, top: rnd(50, H - gap - 50), gap, passed: false }); }
-      for (const p of pipes) { p.x -= (180 + score * 3) * dt; if (!p.passed && p.x + 50 < k.x) { p.passed = true; score++; } }
+      for (const p of pipes) { p.x -= (180 + score * 3) * dt; if (!p.passed && p.x + 50 < k.x) { p.passed = true; score++; sfx.coin(); } }
       pipes = pipes.filter((p) => p.x > -60);
       const box = { x: k.x - 12, y: k.y - 12, w: 24, h: 24 };
       for (const p of pipes) if (hit(box, { x: p.x, y: 0, w: 50, h: p.top }) || hit(box, { x: p.x, y: p.top + p.gap, w: 50, h: H })) return api.end('KITE CUT!', score);

@@ -210,7 +210,7 @@ footer a { color: var(--saffron); }
 
 /* GAME MODAL: big on phones, full screen mode */
 .modal-actions { display: flex; gap: .5rem; }
-#fullGame { background: var(--neon); border: 0; color: #0d0221; font-size: 1.2rem; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-weight: 800; }
+#muteGame, #fullGame { background: var(--neon); border: 0; color: #0d0221; font-size: 1.2rem; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-weight: 800; }
 .modal-body { display: flex; flex-direction: column; align-items: center; }
 #gameCanvas { aspect-ratio: 16 / 9; width: min(100%, calc((100dvh - 230px) * 16 / 9)); height: auto; }
 dialog.full, dialog:fullscreen { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0; }

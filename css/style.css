@@ -207,3 +207,39 @@ footer { background: var(--dark); color: var(--cream); text-align: center; paddi
 .event { overflow: hidden; }
 .visit-photo { width: min(420px, 100%); border-radius: var(--radius); border: 3px solid var(--brown); box-shadow: 8px 8px 0 var(--brown); }
 footer a { color: var(--saffron); }
+
+/* GAME MODAL: big on phones, full screen mode */
+.modal-actions { display: flex; gap: .5rem; }
+#fullGame { background: var(--neon); border: 0; color: #0d0221; font-size: 1.2rem; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-weight: 800; }
+.modal-body { display: flex; flex-direction: column; align-items: center; }
+#gameCanvas { aspect-ratio: 16 / 9; width: min(100%, calc((100dvh - 230px) * 16 / 9)); height: auto; }
+dialog.full, dialog:fullscreen { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0; }
+dialog.full .help { display: none; }
+dialog.full #gameCanvas { width: min(100%, calc((100dvh - 150px) * 16 / 9)); }
+@media (max-width: 900px), (max-height: 520px) {
+  dialog[open] { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0; }
+  .modal-head { padding: .35rem .7rem; }
+  .modal-body { padding: .4rem; height: calc(100dvh - 48px); }
+  .help { font-size: .85rem; }
+  #gameCanvas { width: min(100%, calc((100dvh - 190px) * 16 / 9)); border-radius: 4px; }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .modal-body { flex-direction: row; align-items: center; justify-content: center; gap: .5rem; }
+  .help { display: none !important; }
+  #gameCanvas, dialog.full #gameCanvas { width: min(calc(100% - 150px), calc((100dvh - 60px) * 16 / 9)); }
+  .touchpad { flex-direction: column; flex-wrap: nowrap; margin: 0; width: 140px; }
+  .touchpad:empty { display: none; }
+  .touchpad button { width: 100%; height: 48px; }
+  .modal-body:has(.touchpad:empty) #gameCanvas { width: min(100%, calc((100dvh - 60px) * 16 / 9)); }
+}
+
+/* Upright phone: the dialog is laid out landscape and turned 90deg to fill the screen */
+dialog.rotated[open] { position: fixed; inset: auto; top: 0; left: 0; width: 100dvh; height: 100vw; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0; transform-origin: top left; transform: translateX(100vw) rotate(90deg); }
+dialog.rotated .modal-body { flex-direction: row; justify-content: center; gap: .5rem; height: calc(100vw - 48px); }
+dialog.rotated .help { display: none !important; }
+dialog.rotated #gameCanvas { width: min(calc(100% - 150px), calc((100vw - 60px) * 16 / 9)); }
+dialog.rotated .touchpad { flex-direction: column; flex-wrap: nowrap; margin: 0; width: 140px; }
+dialog.rotated .touchpad:empty { display: none; }
+dialog.rotated .modal-body:has(.touchpad:empty) #gameCanvas { width: min(100%, calc((100vw - 60px) * 16 / 9)); }
+dialog.rotated .touchpad button { width: 100%; height: 48px; }

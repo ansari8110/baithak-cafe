@@ -42,7 +42,16 @@ addEventListener('keydown', (e) => {
   keys.add(e.code);
 });
 addEventListener('keyup', (e) => keys.delete(e.code));
-const toCanvas = (e) => { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }; };
+const toCanvas = (e) => {
+  const r = canvas.getBoundingClientRect();
+  // In rotated (sideways) mode the canvas is turned 90deg clockwise on screen.
+  if (modal.classList.contains('rotated')) return { x: ((e.clientY - r.top) / r.height) * W, y: ((r.right - e.clientX) / r.width) * H };
+  return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H };
+};
+// On a phone held upright, turn the whole game view sideways so it fills the screen.
+const portraitPhone = matchMedia('(pointer: coarse) and (orientation: portrait)');
+const setRotated = () => modal.classList.toggle('rotated', portraitPhone.matches);
+portraitPhone.addEventListener?.('change', setRotated); setRotated();
 canvas.addEventListener('pointerdown', (e) => { const p = toCanvas(e); pointers.set(e.pointerId, p); taps.push(p); });
 canvas.addEventListener('pointermove', (e) => { if (pointers.has(e.pointerId)) pointers.set(e.pointerId, toCanvas(e)); });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => canvas.addEventListener(t, (e) => pointers.delete(e.pointerId)));
@@ -80,6 +89,7 @@ export function openGame(id) {
   const def = games.find((g) => g.id === id);
   document.getElementById('gameTitle').textContent = def.title;
   modal.showModal();
+  if (matchMedia('(pointer: coarse)').matches) goFull(true);
   let game, over = null, last = performance.now();
   const api = {
     W, H, keys, get pressed() { return pressed; }, get taps() { return taps; }, pointers,
@@ -119,9 +129,25 @@ export function openGame(id) {
   running = token;
   requestAnimationFrame(frame);
 }
-function stop() { running = null; keys.clear(); pointers.clear(); if (modal.open) modal.close(); }
+// Full screen: fills the phone screen and turns it sideways where the browser allows.
+function goFull(on) {
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+  if (on && !fsEl) {
+    const req = modal.requestFullscreen || modal.webkitRequestFullscreen;
+    const p = req ? req.call(modal) : null;
+    Promise.resolve(p).then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
+    modal.classList.add('full');
+  } else if (!on) {
+    if (fsEl) (document.exitFullscreen || document.webkitExitFullscreen).call(document)?.catch?.(() => {});
+    modal.classList.remove('full');
+    screen.orientation?.unlock?.();
+  }
+}
+document.getElementById('fullGame').addEventListener('click', () => goFull(!modal.classList.contains('full')));
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) modal.classList.remove('full'); });
+function stop() { running = null; keys.clear(); pointers.clear(); goFull(false); if (modal.open) modal.close(); }
 document.getElementById('closeGame').addEventListener('click', stop);
-modal.addEventListener('close', () => { running = null; keys.clear(); });
+modal.addEventListener('close', () => { running = null; keys.clear(); goFull(false); });
 
 // ---------- thumbnails ----------
 export function drawThumb(id, c) {

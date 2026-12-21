@@ -83,4 +83,9 @@ document.querySelectorAll('[data-count]').forEach((el) => {
   requestAnimationFrame(tick);
 });
 
+// Logo and "Back to top" always scroll to the very top (the sticky header made the plain anchor a no-op).
+document.querySelectorAll('a[href="#top"]').forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); history.replaceState(null, '', location.pathname);
+}));
+
 $('#year').textContent = new Date().getFullYear();

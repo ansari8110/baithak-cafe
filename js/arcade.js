@@ -1,0 +1,133 @@
+// Baithak Arcade: a tiny game runner plus original mini games.
+import { kulhadKudo, galliGuard, kulhadBreaker, udtiPatang } from './games/retro.js';
+import { rangoliRace, chaiPong, reflexBattle, rassaKassi, kaataZero } from './games/multi.js';
+
+export const games = [
+  { id: 'kudo', cat: 'retro', title: 'Kulhad Kudo', players: '1 प्लेयर', desc: 'छोटा कुल्हड़ प्लेटफ़ॉर्म पर कूदे, समोसे इकट्ठा करे, मक्खियों से बचे।', make: kulhadKudo },
+  { id: 'galli', cat: 'retro', title: 'Galli Guard', players: '1 प्लेयर', desc: 'रन-एंड-गन: गली में घुस आए रोबोट्स को भगाइए।', make: galliGuard },
+  { id: 'breaker', cat: 'retro', title: 'Kulhad Breaker', players: '1 प्लेयर', desc: 'गेंद से कुल्हड़ों की दीवार तोड़िए।', make: kulhadBreaker },
+  { id: 'patang', cat: 'retro', title: 'Udti Patang', players: '1 प्लेयर', desc: 'पतंग उड़ाइए, खंभों के बीच से निकालिए।', make: udtiPatang },
+  { id: 'rangoli', cat: 'multi', title: 'Rangoli Race', players: '2-4 प्लेयर', desc: 'रंगों की लकीर खींचो। जो टकराया वो बाहर। आख़िरी बचा जीता।', make: rangoliRace },
+  { id: 'pong', cat: 'multi', title: 'Chai Pong', players: '2 प्लेयर', desc: 'टेबल पर बिस्किट की गेंद। पहले 7 पॉइंट वाला जीता।', make: chaiPong },
+  { id: 'reflex', cat: 'multi', title: 'Reflex Battle', players: '2-4 प्लेयर', desc: 'हरा होते ही दबाओ! सबसे तेज़ दोस्त जीतेगा।', make: reflexBattle },
+  { id: 'rassa', cat: 'multi', title: 'Rassa Kassi', players: '2 प्लेयर', desc: 'बटन मैश करके रस्साकशी जीतिए।', make: rassaKassi },
+  { id: 'kaata', cat: 'multi', title: 'Kaata Zero', players: '2 प्लेयर', desc: 'पुराना क्लासिक काटा-ज़ीरो, 5 राउंड का मुकाबला।', make: kaataZero },
+];
+
+const W = 800, H = 450;
+const modal = document.getElementById('gameModal');
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const pad = document.getElementById('touchPad');
+let running = null;
+
+// ---------- input ----------
+const keys = new Set();
+let pressed = new Set();
+let taps = [];
+const pointers = new Map();
+const GAME_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'];
+addEventListener('keydown', (e) => {
+  if (!running) return;
+  if (GAME_KEYS.includes(e.code)) e.preventDefault();
+  if (!keys.has(e.code)) pressed.add(e.code);
+  keys.add(e.code);
+});
+addEventListener('keyup', (e) => keys.delete(e.code));
+const toCanvas = (e) => { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }; };
+canvas.addEventListener('pointerdown', (e) => { const p = toCanvas(e); pointers.set(e.pointerId, p); taps.push(p); });
+canvas.addEventListener('pointermove', (e) => { if (pointers.has(e.pointerId)) pointers.set(e.pointerId, toCanvas(e)); });
+['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => canvas.addEventListener(t, (e) => pointers.delete(e.pointerId)));
+
+function buildPad(buttons = []) {
+  pad.innerHTML = '';
+  pad.className = 'touchpad auto';
+  for (const b of buttons) {
+    const el = document.createElement('button');
+    el.textContent = b.label;
+    const down = (e) => { e.preventDefault(); if (!keys.has(b.key)) pressed.add(b.key); keys.add(b.key); };
+    const up = (e) => { e.preventDefault(); keys.delete(b.key); };
+    el.addEventListener('pointerdown', down);
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => el.addEventListener(t, up));
+    pad.appendChild(el);
+  }
+}
+
+// ---------- scores ----------
+const LB = 'baithak-arcade-scores';
+const loadScores = () => { try { return JSON.parse(localStorage.getItem(LB)) || {}; } catch { return {}; } };
+function saveScore(id, score) {
+  const s = loadScores();
+  if (!s[id] || score > s[id]) { s[id] = score; localStorage.setItem(LB, JSON.stringify(s)); renderLeaderboard(); return true; }
+  return false;
+}
+export function renderLeaderboard() {
+  const s = loadScores();
+  document.getElementById('leaderboard').innerHTML = games.map((g) =>
+    `<li><b>${g.title}</b>: ${s[g.id] != null ? s[g.id] + (g.cat === 'multi' ? ' मैच खेले' : ' बेस्ट स्कोर') : 'अभी कोई रिकॉर्ड नहीं'}</li>`).join('');
+}
+
+// ---------- runner ----------
+export function openGame(id) {
+  const def = games.find((g) => g.id === id);
+  document.getElementById('gameTitle').textContent = def.title;
+  modal.showModal();
+  let game, over = null, last = performance.now();
+  const api = {
+    W, H, keys, get pressed() { return pressed; }, get taps() { return taps; }, pointers,
+    end(text, score) {
+      if (over) return;
+      let best = false;
+      if (score != null) best = saveScore(def.id, score);
+      over = { text, score, best, at: performance.now() };
+    },
+    match(text) {
+      if (over) return;
+      const s = loadScores(); s[def.id] = (s[def.id] || 0) + 1;
+      localStorage.setItem(LB, JSON.stringify(s)); renderLeaderboard();
+      over = { text, score: null, at: performance.now() };
+    },
+  };
+  const token = Symbol(id);
+  const start = () => { over = null; game = def.make(api); document.getElementById('gameHelp').textContent = game.help; buildPad(game.touch); };
+  start();
+  const frame = (now) => {
+    if (running !== token) return;
+    const dt = Math.min(0.033, (now - last) / 1000); last = now;
+    if (!over) game.update(dt); else if (now - over.at > 600 && (pressed.has('Space') || pressed.has('Enter') || taps.length)) start();
+    game.draw(ctx);
+    if (over) {
+      ctx.fillStyle = 'rgba(13,2,33,.75)'; ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = 'center'; ctx.fillStyle = '#fde68a'; ctx.font = '28px "Press Start 2P", monospace';
+      ctx.fillText(over.text, W / 2, H / 2 - 30);
+      ctx.font = '22px "Baloo 2", sans-serif'; ctx.fillStyle = '#fff';
+      if (over.score != null) ctx.fillText(`स्कोर: ${over.score}${over.best ? '  🏆 नया रिकॉर्ड!' : ''}`, W / 2, H / 2 + 15);
+      ctx.fillText('दोबारा खेलने के लिए Space दबाएँ या टैप करें', W / 2, H / 2 + 55);
+      ctx.textAlign = 'left';
+    }
+    pressed = new Set(); taps = [];
+    requestAnimationFrame(frame);
+  };
+  running = token;
+  requestAnimationFrame(frame);
+}
+function stop() { running = null; keys.clear(); pointers.clear(); if (modal.open) modal.close(); }
+document.getElementById('closeGame').addEventListener('click', stop);
+modal.addEventListener('close', () => { running = null; keys.clear(); });
+
+// ---------- thumbnails ----------
+export function drawThumb(id, c) {
+  const g = c.getContext('2d'), w = c.width, h = c.height;
+  const bg = { kudo: '#4dabf7', galli: '#5f3dc4', breaker: '#212529', patang: '#74c0fc', rangoli: '#0d0221', pong: '#2b8a3e', reflex: '#c2255c', rassa: '#e8590c', kaata: '#fff4e0' }[id];
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#fff';
+  if (id === 'kudo') { g.fillStyle = '#8d5524'; g.fillRect(10, 70, 60, 20); g.fillRect(90, 55, 60, 35); g.fillStyle = '#c8693a'; g.fillRect(30, 50, 14, 18); g.fillStyle = '#fab005'; g.beginPath(); g.moveTo(110, 30); g.lineTo(120, 45); g.lineTo(100, 45); g.fill(); }
+  if (id === 'galli') { g.fillStyle = '#343a40'; g.fillRect(0, 72, w, 18); g.fillStyle = '#fab005'; g.fillRect(20, 50, 12, 22); g.fillStyle = '#ffe066'; for (let i = 0; i < 4; i++) g.fillRect(40 + i * 18, 58, 6, 3); g.fillStyle = '#adb5bd'; g.fillRect(125, 48, 18, 24); g.fillStyle = '#e03131'; g.fillRect(129, 53, 4, 4); }
+  if (id === 'breaker') { const cs = ['#e03131', '#f08c00', '#fab005', '#2f9e44']; cs.forEach((cc, r) => { g.fillStyle = cc; for (let i = 0; i < 8; i++) g.fillRect(4 + i * 19.5, 8 + r * 9, 17, 7); }); g.fillStyle = '#fff'; g.fillRect(60, 80, 40, 5); g.beginPath(); g.arc(85, 65, 4, 0, 7); g.fill(); }
+  if (id === 'patang') { g.fillStyle = '#2f9e44'; g.fillRect(100, 0, 18, 30); g.fillRect(100, 60, 18, 30); g.fillStyle = '#f03e3e'; g.beginPath(); g.moveTo(50, 30); g.lineTo(62, 45); g.lineTo(50, 60); g.lineTo(38, 45); g.fill(); }
+  if (id === 'rangoli') { [['#f72585', 10, 20, 70, 20], ['#22d3ee', 150, 70, 80, 70], ['#fde047', 20, 80, 20, 40], ['#4ade80', 140, 10, 100, 10]].forEach(([cc, x1, y1, x2, y2]) => { g.strokeStyle = cc; g.lineWidth = 4; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y1); g.lineTo(x2, y2); g.stroke(); }); }
+  if (id === 'pong') { g.fillRect(8, 30, 5, 28); g.fillRect(147, 40, 5, 28); g.fillStyle = '#e9c46a'; g.beginPath(); g.arc(80, 45, 6, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(79, 0, 2, h); }
+  if (id === 'reflex') { g.fillStyle = '#40c057'; g.beginPath(); g.arc(80, 45, 28, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = 'bold 16px sans-serif'; g.textAlign = 'center'; g.fillText('GO!', 80, 51); g.textAlign = 'left'; }
+  if (id === 'rassa') { g.strokeStyle = '#e9c46a'; g.lineWidth = 5; g.beginPath(); g.moveTo(10, 50); g.lineTo(150, 50); g.stroke(); g.fillStyle = '#fff'; g.fillRect(78, 35, 4, 30); g.fillStyle = '#1c7ed6'; g.fillRect(14, 35, 14, 28); g.fillStyle = '#e03131'; g.fillRect(132, 35, 14, 28); }
+  if (id === 'kaata') { g.strokeStyle = '#5a2a0c'; g.lineWidth = 3; for (let i = 1; i < 3; i++) { g.beginPath(); g.moveTo(50 + i * 20, 15); g.lineTo(50 + i * 20, 75); g.stroke(); g.beginPath(); g.moveTo(50, 15 + i * 20); g.lineTo(110, 15 + i * 20); g.stroke(); } g.fillStyle = '#d9480f'; g.font = 'bold 16px sans-serif'; g.fillText('X', 54, 32); g.fillText('O', 75, 52); g.fillText('X', 95, 72); }
+}

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>बैठक कैफ़े | Baithak - दोस्तों के साथ</title>
+  <meta name="description" content="Baithak Cafe - chai, coffee, food corner, game zone, clay & mitti craft and online games. दोस्तों के साथ बैठक जमाइए!" />
+  <meta name="theme-color" content="#d9480f" />
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Yatra+One&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="nav" id="top">
+    <a class="brand" href="#top" aria-label="Baithak home">
+      <img src="assets/logo.svg" alt="" width="46" height="46" />
+      <span><b>बैठक</b><small>दोस्तों के साथ</small></span>
+    </a>
+    <button class="menu-btn" aria-label="Menu" aria-expanded="false">☰</button>
+    <nav class="links">
+      <a href="#food">खाना</a>
+      <a href="#chai">चाय-कॉफ़ी</a>
+      <a href="#gamezone">गेम ज़ोन</a>
+      <a href="#craft">क्राफ़्ट</a>
+      <a href="#activities">एक्टिविटी</a>
+      <a href="#online" class="pill">ऑनलाइन गेम्स 🎮</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-bg" aria-hidden="true">
+        <span class="float" style="--x:8%;--d:0s">☕</span>
+        <span class="float" style="--x:22%;--d:2s">🎱</span>
+        <span class="float" style="--x:38%;--d:4s">🍟</span>
+        <span class="float" style="--x:55%;--d:1s">🎮</span>
+        <span class="float" style="--x:70%;--d:3s">🏺</span>
+        <span class="float" style="--x:86%;--d:5s">🥟</span>
+      </div>
+      <div class="hero-inner">
+        <img class="hero-logo" src="assets/logo.svg" alt="बैठक दोस्तों के साथ - Baithak cafe logo" width="220" height="220" />
+        <div>
+          <p class="kicker">Chai • Games • Craft • Masti</p>
+          <h1>बैठक <span>दोस्तों के साथ</span></h1>
+          <p class="lead">एक कप चाय, चार दोस्त और ढेर सारी बातें। खाइए, खेलिए, मिट्टी से कुछ बनाइए और यादें ले जाइए।</p>
+          <div class="cta">
+            <a class="btn" href="#food">मेन्यू देखें</a>
+            <a class="btn ghost" href="#online">अभी गेम खेलें</a>
+          </div>
+          <ul class="stats">
+            <li><b data-count="60">0</b>+ dishes</li>
+            <li><b data-count="25">0</b>+ games</li>
+            <li><b data-count="12">0</b> craft kits</li>
+          </ul>
+        </div>
+      </div>
+      <div class="ticker" aria-hidden="true"><div>☕ कुल्हड़ चाय • 🎱 पूल टेबल • 🎮 PS5 टूर्नामेंट हर शनिवार • 🏺 मिट्टी के बर्तन बनाइए • 🎤 ओपन माइक नाइट • 🥟 गरमा गरम मोमोज़ • ☕ कुल्हड़ चाय • 🎱 पूल टेबल • 🎮 PS5 टूर्नामेंट हर शनिवार • 🏺 मिट्टी के बर्तन बनाइए • 🎤 ओपन माइक नाइट • 🥟 गरमा गरम मोमोज़ •</div></div>
+    </section>
+
+    <!-- FOOD -->
+    <section id="food" class="section">
+      <div class="head reveal">
+        <p class="kicker">Food Corner</p>
+        <h2>खाना पीना <span>हर मूड के लिए</span></h2>
+        <p>Snacks से लेकर full meal तक। कैटेगरी चुनिए।</p>
+      </div>
+      <div class="tabs" id="foodTabs" role="tablist"></div>
+      <div class="grid cards" id="foodGrid"></div>
+    </section>
+
+    <!-- CHAI COFFEE -->
+    <section id="chai" class="section warm">
+      <div class="head reveal">
+        <p class="kicker">Chai &amp; Coffee Bar</p>
+        <h2>चाय पे चर्चा <span>कॉफ़ी पे किस्से</span></h2>
+      </div>
+      <div class="chai-layout">
+        <div class="scene reveal" aria-label="Animated scene: chai being poured into kulhads">
+          <svg viewBox="0 0 400 300" class="chai-scene">
+            <rect width="400" height="300" rx="24" fill="#3d1a06"/>
+            <circle cx="320" cy="60" r="30" fill="#ffd27a" opacity=".25"/>
+            <g class="kettle">
+              <path d="M120 70 h90 q20 0 20 20 v40 q0 30 -30 30 h-70 q-30 0 -30 -30 v-40 q0 -20 20 -20z" fill="#b5651d"/>
+              <path d="M230 95 q40 -10 55 25" stroke="#b5651d" stroke-width="12" fill="none" stroke-linecap="round"/>
+              <rect x="145" y="55" width="40" height="18" rx="6" fill="#8a3b17"/>
+              <path d="M100 90 q-30 10 -10 50" stroke="#8a3b17" stroke-width="10" fill="none"/>
+            </g>
+            <path class="pour" d="M285 122 q8 50 0 110" stroke="#d9a066" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <g>
+              <path d="M262 232 h50 l-6 46 q-19 8 -38 0z" fill="#c8693a"/>
+              <ellipse cx="287" cy="232" rx="25" ry="6" fill="#d9a066"/>
+              <path d="M180 240 h44 l-5 38 q-17 7 -34 0z" fill="#c8693a"/>
+              <ellipse cx="202" cy="240" rx="22" ry="5" fill="#d9a066"/>
+            </g>
+            <g class="steam" stroke="#fff4e0" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7">
+              <path d="M195 228 q-8 -12 0 -24 q8 -12 0 -24"/>
+              <path d="M210 228 q-8 -12 0 -24 q8 -12 0 -24"/>
+            </g>
+            <text x="30" y="40" fill="#ffd27a" font-family="Yatra One" font-size="22">गरम चाय तैयार!</text>
+          </svg>
+        </div>
+        <div>
+          <div class="tabs" id="chaiTabs"></div>
+          <ul class="menu-list" id="chaiList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME ZONE -->
+    <section id="gamezone" class="section dark">
+      <div class="head reveal">
+        <p class="kicker">Game Zone</p>
+        <h2>गेम ज़ोन <span>खेलो, जीतो, चिल्लाओ</span></h2>
+        <p>पूल टेबल, कंसोल गेमिंग, बोर्ड गेम्स और बहुत कुछ। दोस्तों के साथ टूर्नामेंट लगाइए।</p>
+      </div>
+      <div class="scene-row">
+        <figure class="scene reveal">
+          <canvas id="sceneGaming" width="640" height="360" aria-label="Animated scene: friends playing a fighting game on a big screen"></canvas>
+          <figcaption>🎮 Console Lounge: दोस्तों का फ़ाइटिंग गेम मुकाबला</figcaption>
+        </figure>
+        <figure class="scene reveal">
+          <canvas id="scenePool" width="640" height="360" aria-label="Animated scene: a pool table break shot"></canvas>
+          <figcaption>🎱 Pool Table: एक शॉट, पूरा मज़ा</figcaption>
+        </figure>
+      </div>
+      <div class="grid cards" id="zoneGrid"></div>
+      <p class="note">कंसोल गेम लिस्ट समय समय पर बदलती रहती है। काउंटर पर पूछें।</p>
+    </section>
+
+    <!-- CRAFT -->
+    <section id="craft" class="section clay">
+      <div class="head reveal">
+        <p class="kicker">Craft Corner</p>
+        <h2>मिट्टी की बैठक <span>हाथों से कुछ बनाइए</span></h2>
+        <p>दोस्तों के साथ बैठिए, मिट्टी, क्ले और रंगों से अपनी चीज़ बनाइए और घर ले जाइए।</p>
+      </div>
+      <div class="craft-layout">
+        <figure class="scene reveal">
+          <canvas id="scenePottery" width="640" height="420" aria-label="Animated scene: a clay pot spinning on a pottery wheel"></canvas>
+          <figcaption>🏺 चाक पर घूमती मिट्टी</figcaption>
+        </figure>
+        <div class="grid cards small" id="craftGrid"></div>
+      </div>
+    </section>
+
+    <!-- ACTIVITIES -->
+    <section id="activities" class="section">
+      <div class="head reveal">
+        <p class="kicker">Activities &amp; Events</p>
+        <h2>हर दिन कुछ नया <span>बैठक कैलेंडर</span></h2>
+      </div>
+      <div class="timeline" id="activityList"></div>
+    </section>
+
+    <!-- ONLINE GAMES -->
+    <section id="online" class="section arcade">
+      <div class="head reveal">
+        <p class="kicker">Baithak Arcade</p>
+        <h2>ऑनलाइन गेम्स <span>अभी खेलिए, फ़्री</span></h2>
+        <p>Retro style छोटे गेम्स और 2 से 4 दोस्तों वाले चैलेंज। एक ही कीबोर्ड या फ़ोन पर खेलिए।</p>
+      </div>
+      <div class="tabs" id="arcadeTabs"></div>
+      <div class="grid games" id="arcadeGrid"></div>
+      <div class="board reveal">
+        <h3>🏆 बैठक लीडरबोर्ड <small>(इस डिवाइस पर)</small></h3>
+        <ol id="leaderboard"></ol>
+      </div>
+    </section>
+
+    <!-- VISIT -->
+    <section id="visit" class="section warm">
+      <div class="visit reveal">
+        <div>
+          <h2>आइए, <span>बैठक जमाइए</span></h2>
+          <p>📍 Your cafe address here<br />🕙 रोज़ सुबह 10 बजे से रात 11 बजे तक<br />📞 +91 00000 00000</p>
+          <a class="btn" href="#top">ऊपर जाएँ ↑</a>
+        </div>
+        <img src="assets/logo.svg" alt="" width="180" height="180" class="spin-slow" />
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© <span id="year"></span> बैठक कैफ़े • दोस्तों के साथ। Illustrations and animated scenes are original artwork.</p>
+  </footer>
+
+  <!-- game modal -->
+  <dialog id="gameModal">
+    <div class="modal-head">
+      <h3 id="gameTitle">Game</h3>
+      <button id="closeGame" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <canvas id="gameCanvas" width="800" height="450"></canvas>
+      <p id="gameHelp" class="help"></p>
+      <div id="touchPad" class="touchpad"></div>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

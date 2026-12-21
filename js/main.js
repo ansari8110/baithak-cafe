@@ -1,5 +1,4 @@
 import { food, chai, zone, craft, activities } from './data.js';
-import { startScenes } from './scenes.js';
 import { games, openGame, renderLeaderboard, drawThumb } from './arcade.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -16,9 +15,12 @@ function makeTabs(el, names, onPick) {
   onPick(names[0]);
 }
 
+// Photos are served from Unsplash (free Unsplash License). If one fails to load, the emoji shows instead.
+const ph = (id, w) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&h=${Math.round(w * 0.66)}&q=70`;
+const photo = (it, w) => it.img ? `<img src="${ph(it.img, w)}" alt="${esc(it.name)}" loading="lazy" onerror="this.remove()">` : '';
 const card = (it, i) => `
   <article class="card" style="--i:${i}">
-    <div class="art" style="background:${it.bg}"><span>${it.art}</span></div>
+    <div class="art" style="background:${it.bg || '#ffd8a8'}"><span>${it.art}</span>${photo(it, 480)}</div>
     <div class="body">
       <h3>${esc(it.name)}</h3>
       <p>${esc(it.en ? it.en + ' • ' : '')}${esc(it.desc)}</p>
@@ -35,18 +37,18 @@ makeTabs($('#foodTabs'), Object.keys(food), (k) => { $('#foodGrid').innerHTML = 
 // Chai & coffee
 makeTabs($('#chaiTabs'), Object.keys(chai), (k) => {
   $('#chaiList').innerHTML = chai[k].map((it, i) => `
-    <li style="--i:${i}"><span class="emo">${it.art}</span><span><b>${esc(it.name)}</b><small>${esc(it.desc)}</small></span><span class="price">₹${it.price}</span></li>`).join('');
+    <li style="--i:${i}"><span class="emo">${it.art}${photo(it, 160)}</span><span><b>${esc(it.name)}</b><small>${esc(it.desc)}</small></span><span class="price">₹${it.price}</span></li>`).join('');
 });
 
 $('#zoneGrid').innerHTML = zone.map(card).join('');
 $('#craftGrid').innerHTML = craft.map(card).join('');
 $('#activityList').innerHTML = activities.map((a, i) => `
-  <div class="event" style="--i:${i}"><span class="emo">${a.art}</span><div class="day">${esc(a.day)}</div><h3>${esc(a.name)}</h3><p>${esc(a.desc)}</p></div>`).join('');
+  <div class="event" style="--i:${i}">${a.img ? `<div class="event-img">${photo(a, 520)}</div>` : ''}<span class="emo">${a.art}</span><div class="day">${esc(a.day)}</div><h3>${esc(a.name)}</h3><p>${esc(a.desc)}</p></div>`).join('');
 
 // Arcade
-const cats = ['All', 'Retro', '2-4 players'];
+const cats = ['All', 'Classics', 'Retro', '2-4 players'];
 makeTabs($('#arcadeTabs'), cats, (k) => {
-  const list = games.filter((g) => k === 'All' || (k === 'Retro' ? g.cat === 'retro' : g.cat === 'multi'));
+  const list = games.filter((g) => k === 'All' || (k === 'Retro' ? g.cat === 'retro' : k === 'Classics' ? g.cat === 'classic' : g.cat === 'multi'));
   const grid = $('#arcadeGrid');
   grid.innerHTML = list.map((g, i) => `
     <button class="game-card" data-id="${g.id}" style="--i:${i}">
@@ -82,4 +84,3 @@ document.querySelectorAll('[data-count]').forEach((el) => {
 });
 
 $('#year').textContent = new Date().getFullYear();
-startScenes();

@@ -32,6 +32,7 @@
   <main>
     <!-- HERO -->
     <section class="hero">
+      <div class="hero-photo" style="background-image:url('https://images.unsplash.com/photo-1790749870680-9f1918813d91?auto=format&amp;fit=crop&amp;w=1600&amp;q=75')" aria-hidden="true"></div>
       <div class="hero-bg" aria-hidden="true">
         <span class="float" style="--x:8%;--d:0s">☕</span>
         <span class="float" style="--x:22%;--d:2s">🎱</span>
@@ -78,30 +79,7 @@
         <h2>Chai &amp; Coffee <span>stories over every cup</span></h2>
       </div>
       <div class="chai-layout">
-        <div class="scene reveal" aria-label="Animated scene: chai being poured into kulhads">
-          <svg viewBox="0 0 400 300" class="chai-scene">
-            <rect width="400" height="300" rx="24" fill="#3d1a06"/>
-            <circle cx="320" cy="60" r="30" fill="#ffd27a" opacity=".25"/>
-            <g class="kettle">
-              <path d="M120 70 h90 q20 0 20 20 v40 q0 30 -30 30 h-70 q-30 0 -30 -30 v-40 q0 -20 20 -20z" fill="#b5651d"/>
-              <path d="M230 95 q40 -10 55 25" stroke="#b5651d" stroke-width="12" fill="none" stroke-linecap="round"/>
-              <rect x="145" y="55" width="40" height="18" rx="6" fill="#8a3b17"/>
-              <path d="M100 90 q-30 10 -10 50" stroke="#8a3b17" stroke-width="10" fill="none"/>
-            </g>
-            <path class="pour" d="M285 122 q8 50 0 110" stroke="#d9a066" stroke-width="7" fill="none" stroke-linecap="round"/>
-            <g>
-              <path d="M262 232 h50 l-6 46 q-19 8 -38 0z" fill="#c8693a"/>
-              <ellipse cx="287" cy="232" rx="25" ry="6" fill="#d9a066"/>
-              <path d="M180 240 h44 l-5 38 q-17 7 -34 0z" fill="#c8693a"/>
-              <ellipse cx="202" cy="240" rx="22" ry="5" fill="#d9a066"/>
-            </g>
-            <g class="steam" stroke="#fff4e0" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7">
-              <path d="M195 228 q-8 -12 0 -24 q8 -12 0 -24"/>
-              <path d="M210 228 q-8 -12 0 -24 q8 -12 0 -24"/>
-            </g>
-            <text x="30" y="40" fill="#ffd27a" font-family="Yatra One" font-size="22">Hot chai is ready!</text>
-          </svg>
-        </div>
+        <figure class="scene photo reveal"><img src="https://images.unsplash.com/photo-1761483281417-778013dc0177?auto=format&amp;fit=crop&amp;w=900&amp;q=75" alt="Chai being poured into small clay cups" loading="lazy" /><figcaption>☕ Fresh chai, poured into kulhads</figcaption></figure>
         <div>
           <div class="tabs" id="chaiTabs"></div>
           <ul class="menu-list" id="chaiList"></ul>
@@ -117,12 +95,12 @@
         <p>Pool tables, console gaming, board games and much more. Start a tournament with your friends.</p>
       </div>
       <div class="scene-row">
-        <figure class="scene reveal">
-          <canvas id="sceneGaming" width="640" height="360" aria-label="Animated scene: friends playing a fighting game on a big screen"></canvas>
-          <figcaption>🎮 Console Lounge: friends in a fighting-game face-off</figcaption>
+        <figure class="scene photo reveal">
+          <img src="https://images.unsplash.com/photo-1659535915214-e7cbac112038?auto=format&amp;fit=crop&amp;w=900&amp;q=75" alt="Friends playing video games together" loading="lazy" />
+          <figcaption>🎮 Console Lounge: game night with friends</figcaption>
         </figure>
-        <figure class="scene reveal">
-          <canvas id="scenePool" width="640" height="360" aria-label="Animated scene: a pool table break shot"></canvas>
+        <figure class="scene photo reveal">
+          <img src="https://images.unsplash.com/photo-1575553939928-d03b21323afe?auto=format&amp;fit=crop&amp;w=900&amp;q=75" alt="A player lining up a pool shot" loading="lazy" />
           <figcaption>🎱 Pool Table: one shot, all the fun</figcaption>
         </figure>
       </div>
@@ -138,8 +116,8 @@
         <p>Sit with your friends, make something of your own with clay, mitti and colours, and take it home.</p>
       </div>
       <div class="craft-layout">
-        <figure class="scene reveal">
-          <canvas id="scenePottery" width="640" height="420" aria-label="Animated scene: a clay pot spinning on a pottery wheel"></canvas>
+        <figure class="scene photo reveal">
+          <img src="https://images.unsplash.com/photo-1771523350747-638a89667c8f?auto=format&amp;fit=crop&amp;w=900&amp;q=75" alt="Hands shaping clay on a pottery wheel" loading="lazy" />
           <figcaption>🏺 Clay spinning on the wheel</figcaption>
         </figure>
         <div class="grid cards small" id="craftGrid"></div>
@@ -178,13 +156,13 @@
           <p>📍 Your cafe address here<br />🕙 Open daily, 10 AM to 11 PM<br />📞 +91 00000 00000</p>
           <a class="btn" href="#top">Back to top ↑</a>
         </div>
-        <img src="assets/logo.svg" alt="" width="180" height="180" class="spin-slow" />
+        <img src="https://images.unsplash.com/photo-1751956066306-c5684cbcf385?auto=format&amp;fit=crop&amp;w=700&amp;q=75" alt="Warm, cosy cafe interior" class="visit-photo" loading="lazy" />
       </div>
     </section>
   </main>
 
   <footer>
-    <p>© <span id="year"></span> Baithak Cafe • with friends. Illustrations and animated scenes are original artwork.</p>
+    <p>© <span id="year"></span> Baithak Cafe • with friends. Photos from <a href="https://unsplash.com/?utm_source=baithak&amp;utm_medium=referral">Unsplash</a>.</p>
   </footer>
 
   <!-- game modal -->

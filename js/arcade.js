@@ -1,8 +1,16 @@
 // Baithak Arcade: a tiny game runner plus original mini games.
 import { kulhadKudo, galliGuard, kulhadBreaker, udtiPatang } from './games/retro.js';
+import { chess, ludo, pool, matchMasala, snake, memory, fourInRow } from './games/board.js';
 import { rangoliRace, chaiPong, reflexBattle, rassaKassi, kaataZero } from './games/multi.js';
 
 export const games = [
+  { id: 'chess', cat: 'classic', title: 'Chess', players: '2 players', desc: 'Full chess with check, checkmate and castling. Play a friend on one device.', make: chess },
+  { id: 'ludo', cat: 'classic', title: 'Ludo', players: '2-4 players', desc: 'Roll, race your four tokens home and knock rivals back to start.', make: ludo },
+  { id: 'pool', cat: 'classic', title: 'Pool', players: '2 players', desc: 'Top-down billiards. Drag to aim and shoot, pot the most balls.', make: pool },
+  { id: 'masala', cat: 'classic', title: 'Match Masala', players: '1 + 1-3 bots', desc: 'Our own colour-and-number card game. Match the top card and empty your hand first.', make: matchMasala },
+  { id: 'four', cat: 'classic', title: 'Four in a Row', players: '2 players', desc: 'Drop discs and connect four before your friend does.', make: fourInRow },
+  { id: 'memory', cat: 'classic', title: 'Memory Match', players: '1-4 players', desc: 'Flip cards and find the pairs. Take turns with friends.', make: memory },
+  { id: 'snake', cat: 'retro', title: 'Samosa Snake', players: '1 player', desc: 'The classic snake. Eat samosas, grow longer, don\'t crash.', make: snake },
   { id: 'kudo', cat: 'retro', title: 'Kulhad Kudo', players: '1 player', desc: 'A little kulhad jumps across platforms, collects samosas and dodges flies.', make: kulhadKudo },
   { id: 'galli', cat: 'retro', title: 'Galli Guard', players: '1 player', desc: 'Run and gun: chase the robots out of your street.', make: galliGuard },
   { id: 'breaker', cat: 'retro', title: 'Kulhad Breaker', players: '1 player', desc: 'Smash a wall of kulhads with the ball.', make: kulhadBreaker },
@@ -64,7 +72,7 @@ function saveScore(id, score) {
 export function renderLeaderboard() {
   const s = loadScores();
   document.getElementById('leaderboard').innerHTML = games.map((g) =>
-    `<li><b>${g.title}</b>: ${s[g.id] != null ? s[g.id] + (g.cat === 'multi' ? ' matches played' : ' best score') : 'no record yet'}</li>`).join('');
+    `<li><b>${g.title}</b>: ${s[g.id] != null ? s[g.id] + (g.cat === 'retro' ? ' best score' : ' matches played') : 'no record yet'}</li>`).join('');
 }
 
 // ---------- runner ----------
@@ -118,9 +126,16 @@ modal.addEventListener('close', () => { running = null; keys.clear(); });
 // ---------- thumbnails ----------
 export function drawThumb(id, c) {
   const g = c.getContext('2d'), w = c.width, h = c.height;
-  const bg = { kudo: '#4dabf7', galli: '#5f3dc4', breaker: '#212529', patang: '#74c0fc', rangoli: '#0d0221', pong: '#2b8a3e', reflex: '#c2255c', rassa: '#e8590c', kaata: '#fff4e0' }[id];
+  const bg = { chess: '#b5651d', ludo: '#fff', pool: '#1b7a3a', masala: '#2b8a3e', four: '#1971c2', memory: '#5f3dc4', snake: '#132a13', kudo: '#4dabf7', galli: '#5f3dc4', breaker: '#212529', patang: '#74c0fc', rangoli: '#0d0221', pong: '#2b8a3e', reflex: '#c2255c', rassa: '#e8590c', kaata: '#fff4e0' }[id];
   g.fillStyle = bg; g.fillRect(0, 0, w, h);
   g.fillStyle = '#fff';
+  if (id === 'chess') { for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) { g.fillStyle = (r + c) % 2 ? '#b5651d' : '#f3d9b1'; g.fillRect(c * 20, 5 + r * 20, 20, 20); } g.font = '18px serif'; g.fillStyle = '#111'; g.fillText('♚', 62, 42); g.fillStyle = '#fff'; g.fillText('♛', 82, 62); }
+  if (id === 'ludo') { [['#f72585', 0, 0], ['#22d3ee', 110, 0], ['#fde047', 110, 50], ['#4ade80', 0, 50]].forEach(([cc, x, y]) => { g.fillStyle = cc; g.fillRect(x, y, 50, 40); }); g.fillStyle = '#5a2a0c'; g.fillRect(65, 30, 30, 30); }
+  if (id === 'pool') { const bc = ['#ffd43b', '#e03131', '#1c7ed6', '#111', '#2f9e44', '#7048e8']; bc.forEach((cc, i) => { g.fillStyle = cc; g.beginPath(); g.arc(100 + (i > 2 ? 12 : 0) + (i % 3) * 0, 30 + (i % 3) * 14 + (i > 2 ? 7 : 0), 6, 0, 7); g.fill(); }); g.fillStyle = '#fff'; g.beginPath(); g.arc(40, 45, 6, 0, 7); g.fill(); }
+  if (id === 'masala') { ['#d9480f', '#2f9e44', '#1971c2', '#f59f00'].forEach((cc, i) => { g.fillStyle = '#fff'; g.fillRect(28 + i * 26, 14 + (i % 2) * 6, 34, 52); g.fillStyle = cc; g.fillRect(30 + i * 26, 16 + (i % 2) * 6, 30, 48); }); }
+  if (id === 'four') { for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) { g.fillStyle = (r + c) % 3 === 0 ? '#e03131' : (r * c) % 4 === 1 ? '#fcc419' : '#0d0221'; g.beginPath(); g.arc(25 + c * 18, 16 + r * 19, 7, 0, 7); g.fill(); } }
+  if (id === 'memory') { for (let i = 0; i < 6; i++) { g.fillStyle = i === 2 || i === 4 ? '#fff4e0' : '#ff9f43'; g.fillRect(14 + i * 23, 25, 19, 40); } }
+  if (id === 'snake') { g.fillStyle = '#4ade80'; for (let i = 0; i < 8; i++) g.fillRect(30 + i * 10, 45, 9, 9); g.fillStyle = '#fab005'; g.fillRect(125, 45, 9, 9); }
   if (id === 'kudo') { g.fillStyle = '#8d5524'; g.fillRect(10, 70, 60, 20); g.fillRect(90, 55, 60, 35); g.fillStyle = '#c8693a'; g.fillRect(30, 50, 14, 18); g.fillStyle = '#fab005'; g.beginPath(); g.moveTo(110, 30); g.lineTo(120, 45); g.lineTo(100, 45); g.fill(); }
   if (id === 'galli') { g.fillStyle = '#343a40'; g.fillRect(0, 72, w, 18); g.fillStyle = '#fab005'; g.fillRect(20, 50, 12, 22); g.fillStyle = '#ffe066'; for (let i = 0; i < 4; i++) g.fillRect(40 + i * 18, 58, 6, 3); g.fillStyle = '#adb5bd'; g.fillRect(125, 48, 18, 24); g.fillStyle = '#e03131'; g.fillRect(129, 53, 4, 4); }
   if (id === 'breaker') { const cs = ['#e03131', '#f08c00', '#fab005', '#2f9e44']; cs.forEach((cc, r) => { g.fillStyle = cc; for (let i = 0; i < 8; i++) g.fillRect(4 + i * 19.5, 8 + r * 9, 17, 7); }); g.fillStyle = '#fff'; g.fillRect(60, 80, 40, 5); g.beginPath(); g.arc(85, 65, 4, 0, 7); g.fill(); }

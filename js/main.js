@@ -44,9 +44,9 @@ $('#activityList').innerHTML = activities.map((a, i) => `
   <div class="event" style="--i:${i}"><span class="emo">${a.art}</span><div class="day">${esc(a.day)}</div><h3>${esc(a.name)}</h3><p>${esc(a.desc)}</p></div>`).join('');
 
 // Arcade
-const cats = ['सभी', 'Retro', '2-4 प्लेयर'];
+const cats = ['All', 'Retro', '2-4 players'];
 makeTabs($('#arcadeTabs'), cats, (k) => {
-  const list = games.filter((g) => k === 'सभी' || (k === 'Retro' ? g.cat === 'retro' : g.cat === 'multi'));
+  const list = games.filter((g) => k === 'All' || (k === 'Retro' ? g.cat === 'retro' : g.cat === 'multi'));
   const grid = $('#arcadeGrid');
   grid.innerHTML = list.map((g, i) => `
     <button class="game-card" data-id="${g.id}" style="--i:${i}">

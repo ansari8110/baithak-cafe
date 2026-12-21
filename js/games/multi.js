@@ -1,6 +1,6 @@
 // Original local multiplayer games: 2-4 friends on one keyboard or one phone.
 const COLORS = ['#f72585', '#22d3ee', '#fde047', '#4ade80'];
-const NAMES = ['गुलाबी', 'नीला', 'पीला', 'हरा'];
+const NAMES = ['Pink', 'Blue', 'Yellow', 'Green'];
 
 function text(ctx, s, x, y, size = 22, col = '#fff', font = '"Baloo 2", sans-serif', align = 'center') {
   ctx.fillStyle = col; ctx.font = `${size}px ${font}`; ctx.textAlign = align; ctx.fillText(s, x, y); ctx.textAlign = 'left';
@@ -11,7 +11,7 @@ function pickPlayers(api, ctx, state, title) {
   const { W, H } = api;
   ctx.fillStyle = '#0d0221'; ctx.fillRect(0, 0, W, H);
   text(ctx, title, W / 2, 110, 26, '#fde68a', '"Press Start 2P", monospace');
-  text(ctx, 'कितने दोस्त खेलेंगे? 2, 3 या 4 दबाएँ या टैप करें', W / 2, 165, 24);
+  text(ctx, 'How many friends are playing? Press or tap 2, 3 or 4', W / 2, 165, 24);
   const btns = [2, 3, 4].map((n, i) => ({ n, x: W / 2 - 240 + i * 170, y: 210, w: 140, h: 110 }));
   for (const b of btns) { ctx.fillStyle = COLORS[b.n - 2]; ctx.fillRect(b.x, b.y, b.w, b.h); text(ctx, String(b.n), b.x + b.w / 2, b.y + 75, 54, '#0d0221', '"Press Start 2P", monospace'); }
   for (const n of [2, 3, 4]) if (api.pressed.has('Digit' + n) || api.pressed.has('Numpad' + n)) state.n = n;
@@ -46,7 +46,7 @@ export function rangoliRace(api) {
     countdown = 3; acc = 0;
   };
   return {
-    help: 'P1: W A S D • P2: तीर वाली कीज़ • P3: I J K L • P4: Numpad 8 4 5 6. फ़ोन पर: अपने हिस्से में बाएँ या दाएँ टैप करके मुड़िए।',
+    help: 'P1: W A S D • P2: arrow keys • P3: I J K L • P4: Numpad 8 4 5 6. On a phone: tap the left or right side of your area to turn.',
     touch: [],
     update(dt) {
       if (!state.n) return;
@@ -75,7 +75,7 @@ export function rangoliRace(api) {
         if (alive.length <= 1) {
           const w = alive.length ? players.indexOf(alive[0]) : -1;
           if (w >= 0) wins[w]++;
-          if (w >= 0 && wins[w] >= 3) return api.match(`${NAMES[w]} जीता!`);
+          if (w >= 0 && wins[w] >= 3) return api.match(`${NAMES[w]} wins!`);
           setup(); return;
         }
       }
@@ -92,7 +92,7 @@ export function rangoliRace(api) {
       if (countdown > 0) {
         text(ctx, String(Math.ceil(countdown)), W / 2, H / 2, 64, '#fde68a', '"Press Start 2P", monospace');
         players.forEach((p, i) => text(ctx, CTRL[i].label, p.x * S + (p.x < GW / 2 ? 60 : -60), p.y * S + 30, 16, COLORS[i]));
-        text(ctx, '3 राउंड जीतने वाला चैंपियन', W / 2, H / 2 + 50, 20);
+        text(ctx, 'First to win 3 rounds is champion', W / 2, H / 2 + 50, 20);
       }
     },
   };
@@ -106,7 +106,7 @@ export function chaiPong(api) {
   const serve = (dir) => { ball = { x: W / 2, y: H / 2, vx: 340 * dir, vy: (Math.random() - .5) * 300 }; wait = 1; };
   serve(1);
   return {
-    help: 'P1 (बायाँ): W / S • P2 (दायाँ): ↑ / ↓. फ़ोन पर अपनी तरफ़ उंगली ऊपर नीचे कीजिए। पहले 7 पॉइंट।',
+    help: 'P1 (left): W / S • P2 (right): ↑ / ↓. On a phone, drag up and down on your side. First to 7 points.',
     touch: [],
     update(dt) {
       const k = api.keys;
@@ -127,8 +127,8 @@ export function chaiPong(api) {
       paddle(a, 34, 1); paddle(b, W - 34, -1);
       if (ball.x < -10) { b.s++; serve(-1); }
       if (ball.x > W + 10) { a.s++; serve(1); }
-      if (a.s >= 7) api.match('बायाँ जीता!');
-      if (b.s >= 7) api.match('दायाँ जीता!');
+      if (a.s >= 7) api.match('Left wins!');
+      if (b.s >= 7) api.match('Right wins!');
     },
     draw(ctx) {
       ctx.fillStyle = '#2b8a3e'; ctx.fillRect(0, 0, W, H);
@@ -151,7 +151,7 @@ export function reflexBattle(api) {
   let pts, phase = 'wait', timer, msg = '', go = 0;
   const next = () => { phase = 'wait'; timer = 1.5 + Math.random() * 3; };
   return {
-    help: 'हर प्लेयर की एक की: P1 = A, P2 = L, P3 = B, P4 = P. फ़ोन पर अपने हिस्से में टैप करें। हरा होने से पहले दबाया तो -1! पहले 5 पॉइंट।',
+    help: 'Each player has one key: P1 = A, P2 = L, P3 = B, P4 = P. On a phone, tap your area. Pressing before green costs 1 point. First to 5 points.',
     touch: [],
     update(dt) {
       if (!state.n) return;
@@ -161,12 +161,12 @@ export function reflexBattle(api) {
       for (const t of api.taps) { const i = region(api, state.n, t); if (i >= 0) hits.push(i); }
       if (phase === 'wait') {
         timer -= dt;
-        for (const i of hits) { pts[i] = Math.max(0, pts[i] - 1); msg = `${NAMES[i]} जल्दी दबा दिया! -1`; }
+        for (const i of hits) { pts[i] = Math.max(0, pts[i] - 1); msg = `${NAMES[i]} pressed too early! -1`; }
         if (timer <= 0) { phase = 'go'; go = performance.now(); msg = ''; }
       } else if (phase === 'go') {
         if (hits.length) {
           const i = hits[0]; pts[i]++; msg = `${NAMES[i]}! ${Math.round(performance.now() - go)} ms`;
-          if (pts[i] >= 5) return api.match(`${NAMES[i]} सबसे तेज़!`);
+          if (pts[i] >= 5) return api.match(`${NAMES[i]} is the fastest!`);
           phase = 'show'; timer = 1.4;
         }
       } else { timer -= dt; if (timer <= 0) next(); }
@@ -181,7 +181,7 @@ export function reflexBattle(api) {
         text(ctx, `${NAMES[i]} [${LABEL[i]}]`, x + w / 2, y + 44, 22, COLORS[i]);
         text(ctx, '●'.repeat(pts[i]) + '○'.repeat(5 - pts[i]), x + w / 2, y + 80, 26, '#fff');
       }
-      text(ctx, phase === 'go' ? 'अभी दबाओ!' : phase === 'wait' ? 'रुको...' : '', W / 2, H / 2 + 14, 44, '#fff', '"Yatra One"');
+      text(ctx, phase === 'go' ? 'PRESS NOW!' : phase === 'wait' ? 'WAIT...' : '', W / 2, H / 2 + 14, 44, '#fff', '"Yatra One"');
       if (msg) text(ctx, msg, W / 2, H / 2 + 60, 22, '#fde68a');
     },
   };
@@ -192,7 +192,7 @@ export function rassaKassi(api) {
   const { W, H } = api;
   let pos = 0, t = 0, cd = 3;
   return {
-    help: 'P1 (बायाँ) A की बार बार दबाए, P2 (दायाँ) L की। फ़ोन पर अपनी तरफ़ जल्दी जल्दी टैप करें।',
+    help: 'P1 (left) mashes A, P2 (right) mashes L. On a phone, tap fast on your side.',
     touch: [],
     update(dt) {
       if (cd > 0) { cd -= dt; return; }
@@ -200,8 +200,8 @@ export function rassaKassi(api) {
       let l = api.pressed.has('KeyA') ? 1 : 0, r = api.pressed.has('KeyL') ? 1 : 0;
       for (const tp of api.taps) tp.x < W / 2 ? l++ : r++;
       pos += (r - l) * 0.035;
-      if (pos <= -1) api.match('बाईं टीम जीती!');
-      if (pos >= 1) api.match('दाईं टीम जीती!');
+      if (pos <= -1) api.match('Left team wins!');
+      if (pos >= 1) api.match('Right team wins!');
     },
     draw(ctx) {
       ctx.fillStyle = '#ffd8a8'; ctx.fillRect(0, 0, W, H);
@@ -221,7 +221,7 @@ export function rassaKassi(api) {
       text(ctx, 'A A A A', 120, 60, 28, COLORS[0], '"Press Start 2P", monospace');
       text(ctx, 'L L L L', W - 120, 60, 28, COLORS[1], '"Press Start 2P", monospace');
       if (cd > 0) text(ctx, String(Math.ceil(cd)), W / 2, 160, 64, '#5a2a0c', '"Press Start 2P", monospace');
-      else text(ctx, 'खींचो!', W / 2, 160, 48, '#5a2a0c', '"Yatra One"');
+      else text(ctx, 'PULL!', W / 2, 160, 48, '#5a2a0c', '"Yatra One"');
     },
   };
 }
@@ -239,7 +239,7 @@ export function kaataZero(api) {
     turn = turn === 'X' ? 'O' : 'X';
   };
   return {
-    help: 'बारी बारी से खाने पर क्लिक/टैप करें या 1 से 9 दबाएँ। पहले 3 राउंड जीतने वाला विजेता।',
+    help: 'Take turns clicking or tapping a square, or press 1 to 9. First to win 3 rounds wins.',
     touch: [],
     update(dt) {
       for (let n = 1; n <= 9; n++) if (api.pressed.has('Digit' + n) || api.pressed.has('Numpad' + n)) play(n - 1);
@@ -247,8 +247,8 @@ export function kaataZero(api) {
       if (pause > 0) {
         pause -= dt;
         if (pause <= 0) {
-          if (score.X >= 3) return api.match('काटा (X) जीता!');
-          if (score.O >= 3) return api.match('ज़ीरो (O) जीता!');
+          if (score.X >= 3) return api.match('X wins!');
+          if (score.O >= 3) return api.match('O wins!');
           b = Array(9).fill(''); line = null; first = first === 'X' ? 'O' : 'X'; turn = first;
         }
       }
@@ -264,9 +264,9 @@ export function kaataZero(api) {
         if (v === 'O') { ctx.strokeStyle = '#1971c2'; ctx.beginPath(); ctx.arc(cx, cy, 34, 0, 7); ctx.stroke(); }
       });
       if (line && line.length) { const p = (j) => [X0 + (j % 3) * S + S / 2, Y0 + Math.floor(j / 3) * S + S / 2]; ctx.strokeStyle = '#2f9e44'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(...p(line[0])); ctx.lineTo(...p(line[2])); ctx.stroke(); }
-      text(ctx, `काटा X: ${score.X}`, 120, 120, 28, '#d9480f');
-      text(ctx, `ज़ीरो O: ${score.O}`, W - 120, 120, 28, '#1971c2');
-      text(ctx, line ? (line.length ? 'पॉइंट!' : 'बराबर!') : `बारी: ${turn === 'X' ? 'काटा X' : 'ज़ीरो O'}`, W / 2, H - 14, 24, '#5a2a0c');
+      text(ctx, `X: ${score.X}`, 120, 120, 28, '#d9480f');
+      text(ctx, `O: ${score.O}`, W - 120, 120, 28, '#1971c2');
+      text(ctx, line ? (line.length ? 'Point!' : 'Draw!') : `Turn: ${turn === 'X' ? 'X' : 'O'}`, W / 2, H - 14, 24, '#5a2a0c');
     },
   };
 }

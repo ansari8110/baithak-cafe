@@ -4,7 +4,7 @@ const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a
 const left = (k) => k.has('ArrowLeft') || k.has('KeyA');
 const right = (k) => k.has('ArrowRight') || k.has('KeyD');
 const jumpP = (p) => p.has('Space') || p.has('ArrowUp') || p.has('KeyW');
-const PAD_MOVE = [{ label: '◀', key: 'ArrowLeft' }, { label: '▶', key: 'ArrowRight' }, { label: '⤒ कूदो', key: 'Space' }];
+const PAD_MOVE = [{ label: '◀', key: 'ArrowLeft' }, { label: '▶', key: 'ArrowRight' }, { label: '⤒ Jump', key: 'Space' }];
 
 function hud(ctx, text, x = 16, y = 30, col = '#fff') {
   ctx.fillStyle = col; ctx.font = '14px "Press Start 2P", monospace'; ctx.fillText(text, x, y);
@@ -35,7 +35,7 @@ export function kulhadKudo(api) {
   };
   gen();
   return {
-    help: '◀ ▶ या A/D चलने के लिए, Space/↑ कूदने के लिए। मक्खी पर ऊपर से कूदो तो वो गायब!',
+    help: '◀ ▶ or A/D to move, Space/↑ to jump. Land on a fly from above to squash it!',
     touch: PAD_MOVE,
     update(dt) {
       const k = api.keys;
@@ -67,7 +67,7 @@ export function kulhadKudo(api) {
       for (const f of flies) { ctx.fillStyle = '#212529'; ctx.beginPath(); ctx.ellipse(f.x + 12, f.y + 10, 12, 8, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.ellipse(f.x + 8, f.y + 2 + Math.sin(f.t * 40) * 2, 7, 4, -.5, 0, 7); ctx.fill(); ctx.fillStyle = '#e03131'; ctx.fillRect(f.x + 2, f.y + 7, 4, 4); }
       cup(ctx, p.x, p.y, p.w, p.h);
       ctx.restore();
-      hud(ctx, `SCORE ${score}`); hud(ctx, `समोसे ${coins}`, W - 170, 30);
+      hud(ctx, `SCORE ${score}`); hud(ctx, `SAMOSAS ${coins}`, W - 170, 30);
     },
   };
 }
@@ -79,8 +79,8 @@ export function galliGuard(api) {
   let lives = 3, score = 0, t = 0, spawn = 1, scroll = 0;
   const bullets = [], foes = [], shots = [], boom = [];
   return {
-    help: '◀ ▶ चलो, Space कूदो, X या J से गोली चलाओ। 3 जान हैं।',
-    touch: [...PAD_MOVE, { label: '● फ़ायर', key: 'KeyX' }],
+    help: '◀ ▶ to move, Space to jump, X or J to shoot. You have 3 lives.',
+    touch: [...PAD_MOVE, { label: '● Fire', key: 'KeyX' }],
     update(dt) {
       t += dt; const k = api.keys;
       const mv = (right(k) ? 1 : 0) - (left(k) ? 1 : 0); if (mv) p.dir = mv;
@@ -153,8 +153,8 @@ export function kulhadBreaker(api) {
   const reset = () => { ball = { x: W / 2, y: H - 60, w: 12, h: 12, vx: 0, vy: 0, stuck: true }; };
   build(); reset();
   return {
-    help: '◀ ▶ या माउस/उंगली से पैडल चलाइए। Space से गेंद छोड़िए।',
-    touch: [{ label: '◀', key: 'ArrowLeft' }, { label: 'छोड़ो', key: 'Space' }, { label: '▶', key: 'ArrowRight' }],
+    help: 'Move the paddle with ◀ ▶ or your mouse/finger. Space launches the ball.',
+    touch: [{ label: '◀', key: 'ArrowLeft' }, { label: 'Launch', key: 'Space' }, { label: '▶', key: 'ArrowRight' }],
     update(dt) {
       const k = api.keys;
       paddle.x += ((right(k) ? 1 : 0) - (left(k) ? 1 : 0)) * 520 * dt;
@@ -185,8 +185,8 @@ export function udtiPatang(api) {
   const k = { x: 160, y: H / 2, vy: 0, w: 30, h: 30 };
   let pipes = [], t = 0, score = 0, started = false;
   return {
-    help: 'Space, ↑, क्लिक या टैप से पतंग ऊपर उठाइए। खंभों से बचिए।',
-    touch: [{ label: '⤒ उड़ाओ', key: 'Space' }],
+    help: 'Space, ↑, click or tap to lift the kite. Avoid the poles.',
+    touch: [{ label: '⤒ Fly', key: 'Space' }],
     update(dt) {
       const flap = jumpP(api.pressed) || api.taps.length;
       if (!started) { k.y = H / 2 + Math.sin(performance.now() / 300) * 10; if (flap) started = true; else return; }
@@ -196,8 +196,8 @@ export function udtiPatang(api) {
       for (const p of pipes) { p.x -= (180 + score * 3) * dt; if (!p.passed && p.x + 50 < k.x) { p.passed = true; score++; } }
       pipes = pipes.filter((p) => p.x > -60);
       const box = { x: k.x - 12, y: k.y - 12, w: 24, h: 24 };
-      for (const p of pipes) if (hit(box, { x: p.x, y: 0, w: 50, h: p.top }) || hit(box, { x: p.x, y: p.top + p.gap, w: 50, h: H })) return api.end('कट गई!', score);
-      if (k.y > H || k.y < -40) api.end('कट गई!', score);
+      for (const p of pipes) if (hit(box, { x: p.x, y: 0, w: 50, h: p.top }) || hit(box, { x: p.x, y: p.top + p.gap, w: 50, h: H })) return api.end('KITE CUT!', score);
+      if (k.y > H || k.y < -40) api.end('KITE CUT!', score);
     },
     draw(ctx) {
       const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#74c0fc'); g.addColorStop(1, '#ffe8cc'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -211,7 +211,7 @@ export function udtiPatang(api) {
       ctx.strokeStyle = '#5a2a0c'; ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(0, 20); ctx.moveTo(-18, 0); ctx.lineTo(18, 0); ctx.stroke();
       ctx.restore();
       hud(ctx, `SCORE ${score}`, 16, 30, '#1b0f08');
-      if (!started) { ctx.fillStyle = '#1b0f08'; ctx.font = '24px "Baloo 2"'; ctx.textAlign = 'center'; ctx.fillText('शुरू करने के लिए टैप करें या Space दबाएँ', W / 2, H - 60); ctx.textAlign = 'left'; }
+      if (!started) { ctx.fillStyle = '#1b0f08'; ctx.font = '24px "Baloo 2"'; ctx.textAlign = 'center'; ctx.fillText('Tap or press Space to start', W / 2, H - 60); ctx.textAlign = 'left'; }
     },
   };
 }

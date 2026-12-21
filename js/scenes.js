@@ -75,7 +75,7 @@ function gaming(ctx, t, W, H) {
   ctx.fillStyle = '#c8693a'; ctx.fillRect(520, 240, 22, 26);
   ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 3;
   for (let i = 0; i < 2; i++) { const o = (t * 30 + i * 15) % 30; ctx.beginPath(); ctx.moveTo(526 + i * 10, 236 - o); ctx.quadraticCurveTo(520 + i * 10, 228 - o, 526 + i * 10, 220 - o); ctx.stroke(); }
-  if (cheer) { ctx.fillStyle = '#fff'; ctx.font = 'bold 20px "Baloo 2"'; ctx.fillText('हाँ! जीत गए! 🎉', 230, 205); }
+  if (cheer) { ctx.fillStyle = '#fff'; ctx.font = 'bold 20px "Baloo 2"'; ctx.fillText('Yes! We won! 🎉', 230, 205); }
 }
 
 // Pool: simple physics loop, re-racked every few seconds.
@@ -121,7 +121,7 @@ function poolScene(ctx, t, W, H) {
     ctx.fillStyle = b.c; ctx.beginPath(); ctx.arc(b.x, b.y, r, 0, 7); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.arc(b.x - 3, b.y - 3, 3, 0, 7); ctx.fill();
   }
-  ctx.fillStyle = '#ffd8a8'; ctx.font = '18px "Yatra One"'; ctx.fillText('ब्रेक शॉट!', 20, 28);
+  ctx.fillStyle = '#ffd8a8'; ctx.font = '18px "Yatra One"'; ctx.fillText('Break shot!', 20, 28);
 }
 
 function pottery(ctx, t, W, H) {
@@ -163,7 +163,7 @@ function pottery(ctx, t, W, H) {
   ctx.fillRect(cx - belly - 160, hy - 14, 100, 28); ctx.fillRect(cx + belly + 60, hy - 14, 100, 28);
   // splashes
   for (let i = 0; i < 6; i++) { const a = t * 3 + i * 1.1, d = ((t * 60 + i * 30) % 80); ctx.fillStyle = 'rgba(106,47,14,.6)'; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * (60 + d), base - 10 - Math.abs(Math.sin(a)) * d * .5, 3, 0, 7); ctx.fill(); }
-  ctx.fillStyle = '#5a2a0c'; ctx.font = '26px "Yatra One"'; ctx.fillText('अपने हाथों से बनाइए', 30, 50);
+  ctx.fillStyle = '#5a2a0c'; ctx.font = '26px "Yatra One"'; ctx.fillText('Make it with your own hands', 30, 50);
 }
 
 export function startScenes() {

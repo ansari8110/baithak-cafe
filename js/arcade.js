@@ -3,15 +3,15 @@ import { kulhadKudo, galliGuard, kulhadBreaker, udtiPatang } from './games/retro
 import { rangoliRace, chaiPong, reflexBattle, rassaKassi, kaataZero } from './games/multi.js';
 
 export const games = [
-  { id: 'kudo', cat: 'retro', title: 'Kulhad Kudo', players: '1 प्लेयर', desc: 'छोटा कुल्हड़ प्लेटफ़ॉर्म पर कूदे, समोसे इकट्ठा करे, मक्खियों से बचे।', make: kulhadKudo },
-  { id: 'galli', cat: 'retro', title: 'Galli Guard', players: '1 प्लेयर', desc: 'रन-एंड-गन: गली में घुस आए रोबोट्स को भगाइए।', make: galliGuard },
-  { id: 'breaker', cat: 'retro', title: 'Kulhad Breaker', players: '1 प्लेयर', desc: 'गेंद से कुल्हड़ों की दीवार तोड़िए।', make: kulhadBreaker },
-  { id: 'patang', cat: 'retro', title: 'Udti Patang', players: '1 प्लेयर', desc: 'पतंग उड़ाइए, खंभों के बीच से निकालिए।', make: udtiPatang },
-  { id: 'rangoli', cat: 'multi', title: 'Rangoli Race', players: '2-4 प्लेयर', desc: 'रंगों की लकीर खींचो। जो टकराया वो बाहर। आख़िरी बचा जीता।', make: rangoliRace },
-  { id: 'pong', cat: 'multi', title: 'Chai Pong', players: '2 प्लेयर', desc: 'टेबल पर बिस्किट की गेंद। पहले 7 पॉइंट वाला जीता।', make: chaiPong },
-  { id: 'reflex', cat: 'multi', title: 'Reflex Battle', players: '2-4 प्लेयर', desc: 'हरा होते ही दबाओ! सबसे तेज़ दोस्त जीतेगा।', make: reflexBattle },
-  { id: 'rassa', cat: 'multi', title: 'Rassa Kassi', players: '2 प्लेयर', desc: 'बटन मैश करके रस्साकशी जीतिए।', make: rassaKassi },
-  { id: 'kaata', cat: 'multi', title: 'Kaata Zero', players: '2 प्लेयर', desc: 'पुराना क्लासिक काटा-ज़ीरो, 5 राउंड का मुकाबला।', make: kaataZero },
+  { id: 'kudo', cat: 'retro', title: 'Kulhad Kudo', players: '1 player', desc: 'A little kulhad jumps across platforms, collects samosas and dodges flies.', make: kulhadKudo },
+  { id: 'galli', cat: 'retro', title: 'Galli Guard', players: '1 player', desc: 'Run and gun: chase the robots out of your street.', make: galliGuard },
+  { id: 'breaker', cat: 'retro', title: 'Kulhad Breaker', players: '1 player', desc: 'Smash a wall of kulhads with the ball.', make: kulhadBreaker },
+  { id: 'patang', cat: 'retro', title: 'Udti Patang', players: '1 player', desc: 'Fly your kite through the gaps between the poles.', make: udtiPatang },
+  { id: 'rangoli', cat: 'multi', title: 'Rangoli Race', players: '2-4 players', desc: 'Draw colour trails. Crash and you are out. Last one standing wins.', make: rangoliRace },
+  { id: 'pong', cat: 'multi', title: 'Chai Pong', players: '2 players', desc: 'A biscuit ball on the table. First to 7 points wins.', make: chaiPong },
+  { id: 'reflex', cat: 'multi', title: 'Reflex Battle', players: '2-4 players', desc: 'Hit your key the moment it turns green. Fastest friend wins.', make: reflexBattle },
+  { id: 'rassa', cat: 'multi', title: 'Rassa Kassi', players: '2 players', desc: 'Mash your button to win the tug of war.', make: rassaKassi },
+  { id: 'kaata', cat: 'multi', title: 'Kaata Zero', players: '2 players', desc: 'The old classic noughts and crosses. First to 3 rounds.', make: kaataZero },
 ];
 
 const W = 800, H = 450;
@@ -64,7 +64,7 @@ function saveScore(id, score) {
 export function renderLeaderboard() {
   const s = loadScores();
   document.getElementById('leaderboard').innerHTML = games.map((g) =>
-    `<li><b>${g.title}</b>: ${s[g.id] != null ? s[g.id] + (g.cat === 'multi' ? ' मैच खेले' : ' बेस्ट स्कोर') : 'अभी कोई रिकॉर्ड नहीं'}</li>`).join('');
+    `<li><b>${g.title}</b>: ${s[g.id] != null ? s[g.id] + (g.cat === 'multi' ? ' matches played' : ' best score') : 'no record yet'}</li>`).join('');
 }
 
 // ---------- runner ----------
@@ -101,8 +101,8 @@ export function openGame(id) {
       ctx.textAlign = 'center'; ctx.fillStyle = '#fde68a'; ctx.font = '28px "Press Start 2P", monospace';
       ctx.fillText(over.text, W / 2, H / 2 - 30);
       ctx.font = '22px "Baloo 2", sans-serif'; ctx.fillStyle = '#fff';
-      if (over.score != null) ctx.fillText(`स्कोर: ${over.score}${over.best ? '  🏆 नया रिकॉर्ड!' : ''}`, W / 2, H / 2 + 15);
-      ctx.fillText('दोबारा खेलने के लिए Space दबाएँ या टैप करें', W / 2, H / 2 + 55);
+      if (over.score != null) ctx.fillText(`Score: ${over.score}${over.best ? '  🏆 New record!' : ''}`, W / 2, H / 2 + 15);
+      ctx.fillText('Press Space or tap to play again', W / 2, H / 2 + 55);
       ctx.textAlign = 'left';
     }
     pressed = new Set(); taps = [];

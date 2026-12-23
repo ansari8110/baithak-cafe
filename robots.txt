@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://baithak-cafe-8vd.pages.dev/sitemap.xml

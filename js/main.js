@@ -77,8 +77,11 @@ const io = new IntersectionObserver((entries) => {
 }, { threshold: 0.15 });
 document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
 
+// Totals come from the data, so the numbers always match what the site lists.
+const size = (menu) => Object.values(menu).flat().length;
+const totals = { menu: size(food) + size(chai), games: zone.length + games.length, craft: craft.length };
 document.querySelectorAll('[data-count]').forEach((el) => {
-  const target = +el.dataset.count; const t0 = performance.now();
+  const target = totals[el.dataset.count]; const t0 = performance.now();
   const tick = (t) => { const p = Math.min(1, (t - t0) / 1600); el.textContent = Math.round(target * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
 });
